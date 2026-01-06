@@ -19,7 +19,7 @@ from signalTools import *
 from simultaneousFit import *
 from plottingTools import *
 
-MHLow, MHHigh = '120', '130'
+# MHLow, MHHigh = '120', '130'
 
 def leave():
   print("~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ HGG SIGNAL FTEST (END) ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ ")
@@ -38,10 +38,15 @@ def get_options():
   parser.add_option('--nBins', dest='nBins', default=80, type='int', help="Number of bins for fit")
   parser.add_option('--threshold', dest='threshold', default=30, type='int', help="Threshold number of events")
   parser.add_option('--nGaussMax', dest='nGaussMax', default=5, type='int', help="Max number of gaussians to test")
+  parser.add_option('--skipWVsplit', dest='skipWVsplit', default=False, action="store_true", help="Skip WV splitting case")
   parser.add_option('--skipWV', dest='skipWV', default=False, action="store_true", help="Skip processing of WV case")
+  parser.add_option('--errorType', dest='errorType', default='Poisson', help="Type of error to use in chi2 calculation: Poisson or Expected or Relative Poisson")
   # Minimizer options
   parser.add_option('--minimizerMethod', dest='minimizerMethod', default='TNC', help="(Scipy) Minimizer method")
   parser.add_option('--minimizerTolerance', dest='minimizerTolerance', default=1e-8, type='float', help="(Scipy) Minimizer toleranve")
+  parser.add_option('--MHLow', dest='MHLow', default='53', type='int', help="Lower bound of MH fit range")
+  parser.add_option('--MHHigh', dest='MHHigh', default='66', type='int', help="Higher bound of MH fit range")
+  parser.add_option('--MHNominal', dest='MHNominal', default='60', type='str', help="Nominal value of MH")
   return parser.parse_args()
 (opt,args) = get_options()
 
@@ -61,7 +66,7 @@ aset = ROOT.RooArgSet(xvar,dZ)
 f0.Close()
 
 # Create MH var
-MH = ROOT.RooRealVar("MH","m_{H}", int(MHLow), int(MHHigh))
+MH = ROOT.RooRealVar("MH","m_{H}", int(opt.MHLow), int(opt.MHHigh))
 MH.setUnit("GeV")
 MH.setConstant(True)
 
@@ -69,10 +74,13 @@ MH.setConstant(True)
 df = pd.DataFrame(columns=['proc','sumEntries','nRV','nWV'])
 procYields = od()
 for proc in opt.procs.split(","):
-  WSFileName = glob.glob("%s/output*M%s*%s.root"%(opt.inputWSDir,opt.mass,proc))[0]
+  # WSFileName = glob.glob("%s/output*M%s*%s.root"%(opt.inputWSDir,opt.mass,proc))[0]
+  WSFileName = glob.glob("%s/output*M%s*%s.root"%(opt.inputWSDir,opt.MHNominal,proc))[0]
   f = ROOT.TFile(WSFileName,"read")
   inputWS = f.Get(inputWSName__)
-  d = reduceDataset(inputWS.data("%s_%s_%s_%s"%(procToData(proc.split("_")[0]),opt.mass,sqrts__,opt.cat)),aset)
+  # d = reduceDataset(inputWS.data("%s_%s_%s_%s"%(procToData(proc.split("_")[0]),opt.mass,sqrts__,opt.cat)),aset)
+  print("Reduced dataset name: %s_%s_%s_%s"%(procToData(proc.split("_")[0]),opt.MHNominal,sqrts__,opt.cat))
+  d = reduceDataset(inputWS.data("%s_%s_%s_%s"%(procToData(proc.split("_")[0]),opt.MHNominal,sqrts__,opt.cat)),aset)
   df.loc[len(df)] = [proc,d.sumEntries(),1,1]
   inputWS.Delete()
   f.Close()
@@ -86,11 +94,14 @@ for pidx, proc in enumerate(procsToFTest):
 
   # Split dataset to RV/WV: ssf requires input as dict (with mass point as key)
   datasets_RV, datasets_WV = od(), od()
-  WSFileName = glob.glob("%s/output*M%s*%s.root"%(opt.inputWSDir,opt.mass,proc))[0]
+  # WSFileName = glob.glob("%s/output*M%s*%s.root"%(opt.inputWSDir,opt.mass,proc))[0]
+  WSFileName = glob.glob("%s/output*M%s*%s.root"%(opt.inputWSDir,opt.MHNominal,proc))[0]
   f = ROOT.TFile(WSFileName,"read")
   inputWS = f.Get(inputWSName__)
-  d = reduceDataset(inputWS.data("%s_%s_%s_%s"%(procToData(proc.split("_")[0]),opt.mass,sqrts__,opt.cat)),aset)
-  datasets_RV[opt.mass] = splitRVWV(d,aset,mode="RV")
+  # d = reduceDataset(inputWS.data("%s_%s_%s_%s"%(procToData(proc.split("_")[0]),opt.mass,sqrts__,opt.cat)),aset)
+  d = reduceDataset(inputWS.data("%s_%s_%s_%s"%(procToData(proc.split("_")[0]),opt.MHNominal,sqrts__,opt.cat)),aset)
+  if opt.skipWVsplit: datasets_RV[opt.mass] = d
+  else: datasets_RV[opt.mass] = splitRVWV(d,aset,mode="RV")
   datasets_WV[opt.mass] = splitRVWV(d,aset,mode="WV")
 
   # Run fTest: RV
@@ -101,7 +112,7 @@ for pidx, proc in enumerate(procsToFTest):
     min_reduced_chi2, nGauss_opt = 999, 1
     for nGauss in range(1,opt.nGaussMax+1):
       k = "nGauss_%g"%nGauss
-      ssf = SimultaneousFit("fTest_RV_%g"%nGauss,proc,opt.cat,datasets_RV,xvar.Clone(),MH,MHLow,MHHigh,opt.mass,opt.nBins,0,opt.minimizerMethod,opt.minimizerTolerance,verbose=False)
+      ssf = SimultaneousFit("fTest_RV_%g"%nGauss,proc,opt.cat,datasets_RV,xvar.Clone(),MH,opt.MHLow,opt.MHHigh,opt.mass,opt.nBins,opt.errorType,0,opt.minimizerMethod,opt.minimizerTolerance,verbose=True)
       ssf.buildNGaussians(nGauss)
       ssf.runFit()
       ssf.buildSplines()
@@ -110,7 +121,15 @@ for pidx, proc in enumerate(procsToFTest):
         if ssfs[k].getReducedChi2() < min_reduced_chi2: 
           min_reduced_chi2 = ssfs[k].getReducedChi2()
           nGauss_opt = nGauss
-        print("   * (%s,%s,RV): nGauss = %g, chi^2/n(dof) = %.4f"%(proc,opt.cat,nGauss,ssfs[k].getReducedChi2()))
+        # print("   * (%s,%s,RV): nGauss = %g, chi^2/n(dof) = %.4f, chi^2, Ndof = %.3f"%(proc,opt.cat,nGauss,ssfs[k].getReducedChi2(),ssfs[k].getChi2(),ssfs[k].Ndof))
+        print(
+    "   * (%s,%s,RV): nGauss = %g, chi^2/n(dof) = %.4f, chi^2 = %.3f, Ndof = %d"
+    % (proc, opt.cat, nGauss,
+       ssfs[k].getReducedChi2(),
+       ssfs[k].getChi2(),
+       ssfs[k].Ndof)
+)
+
     # Set optimum
     df.loc[df['proc']==proc,'nRV'] = nGauss_opt
     # Make plots
@@ -126,7 +145,7 @@ for pidx, proc in enumerate(procsToFTest):
     min_reduced_chi2, nGauss_opt = 999, 1
     for nGauss in range(1,opt.nGaussMax+1):
       k = "nGauss_%g"%nGauss
-      ssf = SimultaneousFit("fTest_WV_%g"%nGauss,proc,opt.cat,datasets_WV,xvar.Clone(),MH,MHLow,MHHigh,opt.mass,opt.nBins,0,opt.minimizerMethod,opt.minimizerTolerance,verbose=False)
+      ssf = SimultaneousFit("fTest_WV_%g"%nGauss,proc,opt.cat,datasets_WV,xvar.Clone(),MH,opt.MHLow,opt.MHHigh,opt.mass,opt.nBins,opt.errorType,0,opt.minimizerMethod,opt.minimizerTolerance,verbose=False)
       ssf.buildNGaussians(nGauss)
       ssf.runFit()
       ssf.buildSplines()

@@ -19,8 +19,10 @@ from finalModel import *
 from plottingTools import *
 
 # Constant
-MHLow, MHHigh = '120', '130'
-MHNominal = '125'
+# MHLow, MHHigh = '120', '130'
+# MHNominal = '125'
+# MHLow, MHHigh = '53', '66'
+# MHNominal = '60'
 
 print(" ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ HGG SIGNAL FITTER ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ ")
 def leave():
@@ -56,10 +58,14 @@ def get_options():
   parser.add_option('--beamspotWidthData', dest='beamspotWidthData', default=3.5, type='float', help="Width of beamspot in data [cm]")
   parser.add_option('--beamspotWidthMC', dest='beamspotWidthMC', default=3.7, type='float', help="Width of beamspot in MC [cm]")
   parser.add_option('--MHPolyOrder', dest='MHPolyOrder', default=1, type='int', help="Order of polynomial for MH dependence")
-  parser.add_option('--nBins', dest='nBins', default=80, type='int', help="Number of bins for fit")
+  parser.add_option('--nBins', dest='nBins', default=320, type='int', help="Number of bins for fit")
+  parser.add_option('--errorType', dest='errorType', default='Poisson', help="Type of error to use in chi2 calculation: Poisson or Expected or Relative Poisson")
   # Minimizer options
   parser.add_option('--minimizerMethod', dest='minimizerMethod', default='TNC', help="(Scipy) Minimizer method")
   parser.add_option('--minimizerTolerance', dest='minimizerTolerance', default=1e-8, type='float', help="(Scipy) Minimizer toleranve")
+  parser.add_option('--MHLow', dest='MHLow', default='53', type='int', help="Lower bound of MH fit range")
+  parser.add_option('--MHHigh', dest='MHHigh', default='66', type='int', help="Higher bound of MH fit range")
+  parser.add_option('--MHNominal', dest='MHNominal', default='60', type='str', help="Nominal value of MH")
   return parser.parse_args()
 (opt,args) = get_options()
 
@@ -88,7 +94,7 @@ if opt.analysis not in globalXSBRMap:
 else: xsbrMap = globalXSBRMap[opt.analysis]
 
 # Load RooRealVars
-nominalWSFileName = glob.glob("%s/output*M%s*%s.root"%(opt.inputWSDir,MHNominal,opt.proc))[0]
+nominalWSFileName = glob.glob("%s/output*M%s*%s.root"%(opt.inputWSDir,opt.MHNominal,opt.proc))[0]
 # nominalWSFileName = glob.glob("%s/output*%s.root"%(opt.inputWSDir,opt.proc))[0]
 f0 = ROOT.TFile(nominalWSFileName,"read")
 inputWS0 = f0.Get(inputWSName__)
@@ -99,17 +105,17 @@ aset = ROOT.RooArgSet(xvar,dZ)
 f0.Close()
 
 # Create MH var
-MH = ROOT.RooRealVar("MH","m_{H}", int(MHLow), int(MHHigh))
+MH = ROOT.RooRealVar("MH","m_{H}", int(opt.MHLow), int(opt.MHHigh))
 MH.setUnit("GeV")
 MH.setConstant(True)
 
 if opt.skipZeroes:
   # Extract nominal mass dataset and see if entries == 0
-  WSFileName = glob.glob("%s/output*M%s*%s.root"%(opt.inputWSDir,MHNominal,opt.proc))[0]
+  WSFileName = glob.glob("%s/output*M%s*%s.root"%(opt.inputWSDir,opt.MHNominal,opt.proc))[0]
   # WSFileName = glob.glob("%s/output*%s.root"%(opt.inputWSDir,opt.proc))[0]
   f = ROOT.TFile(WSFileName,"read")
   inputWS = f.Get(inputWSName__)
-  d = reduceDataset(inputWS.data("%s_%s_%s_%s"%(procToData(opt.proc.split("_")[0]),MHNominal,sqrts__,opt.cat)),aset)
+  d = reduceDataset(inputWS.data("%s_%s_%s_%s"%(procToData(opt.proc.split("_")[0]),opt.MHNominal,sqrts__,opt.cat)),aset)
   if( d.numEntries() == 0. )|( d.sumEntries <= 0. ):
     print(" --> (%s,%s) has zero events. Will not construct signal model"%(opt.proc,opt.cat))
     exit()
@@ -163,10 +169,10 @@ for mp in opt.massPoints.split(","):
   inputWS.Delete()
   f.Close()
 
-print("Debug: Replacement dataset: ", datasetRVForFit[MHNominal])
+print("Debug: Replacement dataset: ", datasetRVForFit[opt.MHNominal])
 # Check if nominal yield > threshold (or if +ve sum of weights). If not then use replacement proc x cat
-if( datasetRVForFit[MHNominal].numEntries() < opt.replacementThreshold  )|( datasetRVForFit[MHNominal].sumEntries() < 0. ):
-  nominal_numEntries = datasetRVForFit[MHNominal].numEntries()
+if( datasetRVForFit[opt.MHNominal].numEntries() < opt.replacementThreshold  )|( datasetRVForFit[opt.MHNominal].sumEntries() < 0. ):
+  nominal_numEntries = datasetRVForFit[opt.MHNominal].numEntries()
   procReplacementFit, catReplacementFit = rMap['procRVMap'][opt.cat], rMap['catRVMap'][opt.cat]
   for mp in opt.massPoints.split(","):
     WSFileName = glob.glob("%s/output*M%s*%s.root"%(opt.inputWSDir,mp,procReplacementFit))[0]
@@ -178,11 +184,11 @@ if( datasetRVForFit[MHNominal].numEntries() < opt.replacementThreshold  )|( data
     inputWS.Delete()
     f.Close() 
 
-  print("Debug: Replacement dataset: ", datasetRVForFit[MHNominal])
+  print("Debug: Replacement dataset: ", datasetRVForFit[opt.MHNominal])
 
   # Check if replacement dataset has too few entries: if so throw error
-  if( datasetRVForFit[MHNominal].numEntries() < opt.replacementThreshold )|( datasetRVForFit[MHNominal].sumEntries() < 0. ):
-    print(" --> [ERROR] replacement dataset (%s,%s) has too few entries (%g < %g)"%(procReplacementFit,catReplacementFit,datasetRVForFit[MHNominal].numEntries(),opt.replacementThreshold))
+  if( datasetRVForFit[opt.MHNominal].numEntries() < opt.replacementThreshold )|( datasetRVForFit[opt.MHNominal].sumEntries() < 0. ):
+    print(" --> [ERROR] replacement dataset (%s,%s) has too few entries (%g < %g)"%(procReplacementFit,catReplacementFit,datasetRVForFit[opt.MHNominal].numEntries(),opt.replacementThreshold))
     sys.exit(1)
 
   else:
@@ -219,8 +225,8 @@ if not opt.skipVertexScenarioSplit:
     f.Close()
 
   # Check nominal mass dataset
-  if( datasetWVForFit[MHNominal].numEntries() < opt.replacementThreshold  )|( datasetWVForFit[MHNominal].sumEntries() < 0. ):
-    nominal_numEntries = datasetWVForFit[MHNominal].numEntries()
+  if( datasetWVForFit[opt.MHNominal].numEntries() < opt.replacementThreshold  )|( datasetWVForFit[opt.MHNominal].sumEntries() < 0. ):
+    nominal_numEntries = datasetWVForFit[opt.MHNominal].numEntries()
     procReplacementFit, catReplacementFit = rMap['procWV'], rMap['catWV']
     for mp in opt.massPoints.split(","):
       print("DEBUG:", procReplacementFit, mp, opt.inputWSDir)
@@ -233,8 +239,8 @@ if not opt.skipVertexScenarioSplit:
       inputWS.Delete()
       f.Close()
     # Check if replacement dataset has too few entries: if so throw error
-    if( datasetWVForFit[MHNominal].numEntries() < opt.replacementThreshold )|( datasetWVForFit[MHNominal].sumEntries() < 0. ):
-      print(" --> [ERROR] replacement dataset (%s,%s) has too few entries (%g < %g)"%(procReplacementFit,catReplacementFit,datasetWVForFit[MHNominal].numEntries(),opt.replacementThreshold))
+    if( datasetWVForFit[opt.MHNominal].numEntries() < opt.replacementThreshold )|( datasetWVForFit[opt.MHNominal].sumEntries() < 0. ):
+      print(" --> [ERROR] replacement dataset (%s,%s) has too few entries (%g < %g)"%(procReplacementFit,catReplacementFit,datasetWVForFit[opt.MHNominal].numEntries(),opt.replacementThreshold))
       sys.exit(1)
     else:
       procWVFit, catWVFit = procReplacementFit, catReplacementFit
@@ -250,6 +256,7 @@ if not opt.skipVertexScenarioSplit:
 # BEAMSPOT REWEIGH
 if not opt.skipBeamspotReweigh:
   # Datasets for fit
+  print("----------------------I am here-------------------------")
   for mp,d in datasetRVForFit.items(): 
     drw = beamspotReweigh(datasetRVForFit[mp],opt.beamspotWidthData,opt.beamspotWidthMC,xvar,dZ,_x=opt.xvar)
     datasetRVForFit[mp] = drw
@@ -286,7 +293,8 @@ if opt.doVoigtian:
 # FIT: simultaneous signal fit (ssf)
 ssfMap = od()
 name = "Total" if opt.skipVertexScenarioSplit else "RV"
-ssfRV = SimultaneousFit(name,opt.proc,opt.cat,datasetRVForFit,xvar.Clone(),MH,MHLow,MHHigh,opt.massPoints,opt.nBins,opt.MHPolyOrder,opt.minimizerMethod,opt.minimizerTolerance)
+print("MH Polynomial Order: ", opt.MHPolyOrder)
+ssfRV = SimultaneousFit(name,opt.proc,opt.cat,datasetRVForFit,xvar.Clone(),MH,opt.MHLow,opt.MHHigh,opt.massPoints,opt.nBins,opt.errorType,opt.MHPolyOrder,opt.minimizerMethod,opt.minimizerTolerance)
 if opt.useDCB: ssfRV.buildDCBplusGaussian()
 else: ssfRV.buildNGaussians(nRV)
 ssfRV.runFit()
@@ -295,7 +303,7 @@ ssfMap[name] = ssfRV
 
 if not opt.skipVertexScenarioSplit:
   name = "WV"
-  ssfWV = SimultaneousFit(name,opt.proc,opt.cat,datasetWVForFit,xvar.Clone(),MH,MHLow,MHHigh,opt.massPoints,opt.nBins,opt.MHPolyOrder,opt.minimizerMethod,opt.minimizerTolerance)
+  ssfWV = SimultaneousFit(name,opt.proc,opt.cat,datasetWVForFit,xvar.Clone(),MH,opt.MHLow,opt.MHHigh,opt.massPoints,opt.nBins,opt.errorType,opt.MHPolyOrder,opt.minimizerMethod,opt.minimizerTolerance)
   if opt.useDCB: ssfWV.buildDCBplusGaussian()
   else: ssfWV.buildNGaussians(nWV)
   ssfWV.runFit()
@@ -305,7 +313,7 @@ if not opt.skipVertexScenarioSplit:
 # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 # FINAL MODEL: construction
 print("\n --> Constructing final model")
-fm = FinalModel(ssfMap,opt.proc,opt.cat,opt.ext,opt.year,sqrts__,nominalDatasets,xvar,MH,MHLow,MHHigh,opt.massPoints,xsbrMap,procSyst,opt.scales,opt.scalesCorr,opt.scalesGlobal,opt.smears,opt.doVoigtian,opt.useDCB,opt.skipVertexScenarioSplit,opt.skipSystematics)
+fm = FinalModel(ssfMap,opt.proc,opt.cat,opt.ext,opt.year,sqrts__,nominalDatasets,xvar,MH,opt.MHLow,opt.MHHigh,opt.massPoints,xsbrMap,procSyst,opt.scales,opt.scalesCorr,opt.scalesGlobal,opt.smears,opt.doVoigtian,opt.useDCB,opt.skipVertexScenarioSplit,opt.skipSystematics)
 
 # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 # SAVE: to output workspace
@@ -325,10 +333,10 @@ if opt.doPlots:
   print("\n --> Making plots...")
   if not os.path.isdir("%s/outdir_%s/signalFit/Plots"%(swd__,opt.ext)): os.system("mkdir %s/outdir_%s/signalFit/Plots"%(swd__,opt.ext))
   if opt.skipVertexScenarioSplit:
-    plotPdfComponents(ssfRV,_outdir="%s/outdir_%s/signalFit/Plots"%(swd__,opt.ext),_extension="total_",_proc=procRVFit,_cat=catRVFit) 
+    plotPdfComponents(ssfRV,opt.MHLow, opt.MHHigh, _outdir="%s/outdir_%s/signalFit/Plots"%(swd__,opt.ext),_extension="total_",_proc=procRVFit,_cat=catRVFit) 
   if not opt.skipVertexScenarioSplit:
-    plotPdfComponents(ssfRV,_outdir="%s/outdir_%s/signalFit/Plots"%(swd__,opt.ext),_extension="RV_",_proc=procRVFit,_cat=catRVFit) 
-    plotPdfComponents(ssfWV,_outdir="%s/outdir_%s/signalFit/Plots"%(swd__,opt.ext),_extension="WV_",_proc=procWVFit,_cat=catRVFit) 
+    plotPdfComponents(ssfRV, opt.MHLow, opt.MHHigh, _outdir="%s/outdir_%s/signalFit/Plots"%(swd__,opt.ext),_extension="RV_",_proc=procRVFit,_cat=catRVFit) 
+    plotPdfComponents(ssfWV,opt.MHLow, opt.MHHigh, _outdir="%s/outdir_%s/signalFit/Plots"%(swd__,opt.ext),_extension="WV_",_proc=procWVFit,_cat=catRVFit) 
   # Plot interpolation
-  plotInterpolation(fm,_outdir="%s/outdir_%s/signalFit/Plots"%(swd__,opt.ext)) 
-  plotSplines(fm,_outdir="%s/outdir_%s/signalFit/Plots"%(swd__,opt.ext),_nominalMass=MHNominal, skipVertexScenarioSplit=opt.skipVertexScenarioSplit) 
+  plotInterpolation(fm,_outdir="%s/outdir_%s/signalFit/Plots"%(swd__,opt.ext), MHLow=opt.MHLow, MHHigh=opt.MHHigh) 
+  plotSplines(fm,_outdir="%s/outdir_%s/signalFit/Plots"%(swd__,opt.ext),_nominalMass=opt.MHNominal, skipVertexScenarioSplit=opt.skipVertexScenarioSplit) 

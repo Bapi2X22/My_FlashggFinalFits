@@ -55,35 +55,46 @@ pLUT['FracGaussian']['p2'] = [0.00001,-0.00001,0.00001]
 
 # Function to convert sumw2 variance to poisson interval
 def poisson_interval(x,eSumW2,level=0.68):
+  print("Poisson interval: ", "x: ", x, "eSumW2: ", eSumW2)
   neff = x**2/(eSumW2**2)
   scale = abs(x)/neff
+  print("neff: ", neff, "scale: ", scale)
   l = scipy.stats.gamma.interval(level, neff, scale=scale,)[0]
   u = scipy.stats.gamma.interval(level, neff+1, scale=scale,)[1]
+  print("l_full: ", scipy.stats.gamma.interval(level, neff, scale=scale,))
+  print("u_full: ", scipy.stats.gamma.interval(level, neff+1, scale=scale,))
+  print("l: ", l, "u: ", u)
   # protect against no effective entries
   l[neff==0] = 0.
   # protect against no variance
   l[eSumW2==0.] = 0.
   u[eSumW2==0.] = np.inf
+  print("After protection l: ", l, "u: ", u)
   # convert to upper and lower errors
   eLo, eHi = abs(l-x),abs(u-x)
+  print("eLo: ", eLo, "eHi: ", eHi)
   return eLo, eHi
 
 # Function to calc chi2 for binned fit given pdf, RooDataHist and xvar as inputs
 #def calcChi2(x,pdf,d,errorType="Sumw2",_verbose=False,fitRange=[100,180]):
 #def calcChi2(x,pdf,d,errorType="Poisson",_verbose=False,fitRange=[110,140]):
-def calcChi2(x,pdf,d,errorType="Poisson",_verbose=False,fitRange=[110,140]):
+def calcChi2(x,pdf,d,errorType="Poisson",_verbose=False,fitRange=[50,70]):
 
   k = 0. # number of non empty bins (for calc degrees of freedom)
   normFactor = d.sumEntries()
+  print("normFactor =",normFactor)
   
   # Using numpy and poisson error
   bins, nPdf, nData, eDataSumW2 = [], [],[],[]
+  print("Number of entries in data hist =",d.numEntries())
   for i in range(d.numEntries()):
     p = d.get(i)
+    print("p: ", p.getRealValue(x.GetName()))
     x.setVal(p.getRealValue(x.GetName()))
     if( x.getVal() < fitRange[0] )|( x.getVal() > fitRange[1] ): continue
     ndata = d.weight()
     if ndata*ndata == 0: continue
+    print("binVolume: ", d.binVolume())
     npdf = pdf.getVal(ROOT.RooArgSet(x))*normFactor*d.binVolume()
     eLo, eHi = ctypes.c_double(), ctypes.c_double()
     #eLo, eHi = ROOT.Double(), ROOT.Double()
@@ -98,6 +109,9 @@ def calcChi2(x,pdf,d,errorType="Poisson",_verbose=False,fitRange=[110,140]):
   nPdf = np.asarray(nPdf)
   nData = np.asarray(nData)
   eDataSumW2 = np.asarray([e.value for e in eDataSumW2], dtype=float)
+  print("nPdf: ", nPdf)
+  print("nData: ", nData)
+  print("eDataSumW2: ", eDataSumW2)
   #eDataSumW2 = np.asarray(eDataSumW2)
 
   if errorType == 'Poisson':
@@ -109,6 +123,12 @@ def calcChi2(x,pdf,d,errorType="Poisson",_verbose=False,fitRange=[110,140]):
     e = eDataPoisson
     # Calculate chi2 terms
     terms = (nPdf-nData)**2/(eDataPoisson**2)
+  elif errorType == 'Relative Poisson':
+    # Change error to poisson intervals: take max interval as error
+    eLo,eHi = poisson_interval(nData,eDataSumW2,level=0.68)
+    eDataPoisson = np.maximum(eHi,eLo) 
+    e = eDataPoisson/np.sqrt(nData)
+    terms = (nPdf-nData)**2/(e**2)
   elif errorType == "Expected":
     # Change error to sqrt pdf entries
     eExpected = np.sqrt(nPdf)
@@ -131,28 +151,34 @@ def calcChi2(x,pdf,d,errorType="Poisson",_verbose=False,fitRange=[110,140]):
   return result,k
 
 # Function to add chi2 for multiple mass points
-def nChi2Addition(X,ssf,verbose=False):
+def nChi2Addition(X,ssf, fitRange=[50,70]):
   # X: vector of param values (updated with minimise function)
   # Loop over parameters and set RooVars
+  errorType=ssf.errorType
   for i in range(len(X)): ssf.FitParameters[i].setVal(X[i])
   # Loop over datasets: adding chi2 for each mass point
   chi2sum = 0
   K = 0 # number of non empty bins
   C = len(X)-1 # number of fit params (-1 for MH)
+  print("DataHists items: ", ssf.DataHists.items())
   for mp,d in ssf.DataHists.items():
+    print("mp :", mp)
+    print("d :", d)
     ssf.MH.setVal(int(mp))
-    chi2, k  = calcChi2(ssf.xvar,ssf.Pdfs['final'],d,_verbose=verbose)
+    # chi2, k  = calcChi2(ssf.xvar,ssf.Pdfs['final'],d,_verbose=verbose)
+    chi2, k  = calcChi2(ssf.xvar,ssf.Pdfs['final'],d, errorType=errorType, fitRange=fitRange)
     chi2sum += chi2
     K += k
   # N degrees of freedom
   ndof = K-C
+  print("K =",K,", C =",C,", Ndof =",ndof)
   ssf.setNdof(ndof)
   return chi2sum
 
 # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~   
 class SimultaneousFit:
   # Constructor
-  def __init__(self,_name,_proc,_cat,_datasetForFit,_xvar,_MH,_MHLow,_MHHigh,_massPoints,_nBins,_MHPolyOrder,_minimizerMethod,_minimizerTolerance,verbose=True):
+  def __init__(self,_name,_proc,_cat,_datasetForFit,_xvar,_MH,_MHLow,_MHHigh,_massPoints,_nBins, _errorType,_MHPolyOrder,_minimizerMethod,_minimizerTolerance,verbose=True):
     self.name = _name
     self.proc = _proc
     self.cat = _cat
@@ -163,16 +189,20 @@ class SimultaneousFit:
     self.MHHigh = _MHHigh
     self.massPoints = _massPoints
     self.nBins = _nBins
+    self.errorType = _errorType
     self.MHPolyOrder = _MHPolyOrder
     self.minimizerMethod = _minimizerMethod
     self.minimizerTolerance = _minimizerTolerance
     self.verbose = verbose
     # Prepare vars
     self.MH.setConstant(False)
-    self.MH.setVal(125)
+    # self.MH.setVal(125)
+    self.MH.setVal(60)
     self.MH.setBins(10)
-    self.dMH = ROOT.RooFormulaVar("dMH","dMH","@0-125.0",ROOT.RooArgList(self.MH)) 
-    self.xvar.setVal(125)
+    # self.dMH = ROOT.RooFormulaVar("dMH","dMH","@0-125.0",ROOT.RooArgList(self.MH)) 
+    self.dMH = ROOT.RooFormulaVar("dMH","dMH","@0-60.0",ROOT.RooArgList(self.MH)) 
+    # self.xvar.setVal(125)
+    self.xvar.setVal(60)
     self.xvar.setBins(self.nBins)
     # Dicts to store all fit vars, polynomials, pdfs and splines
     self.nGaussians = 1
@@ -213,9 +243,13 @@ class SimultaneousFit:
   # Function to normalise datasets and convert to RooDataHists for calc chi2
   def prepareDataHists(self):
     # Loop over datasets and normalise to 1
+    print("Dataset for fit items: ", self.datasetForFit.items())
     for k,d in self.datasetForFit.items():
+      print("k :", k)
+      print("d :", d)
       sumw = d.sumEntries()
       drw = d.emptyClone()
+      print("NumEntries before dataHist creation: ", d.numEntries())
       self.Vars['weight'] = ROOT.RooRealVar("weight","weight",-10000,10000)
       for i in range(0,d.numEntries()):
         self.xvar.setVal(d.get(i).getRealValue(self.xvar.GetName()))
@@ -354,8 +388,10 @@ class SimultaneousFit:
     # Loop over polynomials
     for k, poly in self.Polynomials.items():
       _x, _y = [], []
-      _mh = 100.
-      while(_mh<180.1):
+      # _mh = 100.
+      _mh = self.MHLow
+      # while(_mh<180.1):
+      while(_mh<self.MHHigh+0.1):
         self.MH.setVal(_mh)
         _x.append(_mh)
         _y.append(poly.getVal())
@@ -388,14 +424,17 @@ class SimultaneousFit:
   # Function to re-calculate chi2 after setting vars
   def getChi2(self,verbose=False):
     x = self.extractX0()
-    self.Chi2 = nChi2Addition(x,self,verbose=verbose)
+    print("x :", x)
+    # self.Chi2 = nChi2Addition(x,self, errorType=self.errorType, fitRange=[self.MHLow,self.MHHigh])
+    self.Chi2 = nChi2Addition(x,self, fitRange=[self.MHLow,self.MHHigh])
     return self.Chi2
 
   # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~   
   # Function to re-calculate chi2/ndof after setting vars
-  def getReducedChi2(self):
+  def getReducedChi2(self,verbose=False):
     x = self.extractX0()
-    self.Chi2 = nChi2Addition(x,self)
+    # self.Chi2 = nChi2Addition(x,self, errorType=self.errorType, fitRange=[self.MHLow,self.MHHigh])
+    self.Chi2 = nChi2Addition(x,self, fitRange=[self.MHLow,self.MHHigh])
     return self.Chi2/int(self.Ndof)
 
 # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~  

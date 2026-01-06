@@ -3,6 +3,15 @@ import ROOT
 import json
 from collections import OrderedDict as od
 from commonObjects import *
+import numpy as np
+from scipy.special import gammaincc
+
+def chi2_pvalue_high_precision(chi2_val, ndof):
+    """
+    High precision p-value using gammaincc.
+    Avoids floating underflow for very small p-values.
+    """
+    return gammaincc(ndof/2.0, chi2_val/2.0)
 
 def LoadTranslations(jsonfilename):
     with open(jsonfilename) as jsonfile:
@@ -82,7 +91,7 @@ def plotFTest(ssfs,_opt=1,_outdir='./',_extension='',_proc='',_cat='',_mass='125
     else: hists[k].SetLineWidth(1)
     hists[k].SetLineColor(LineColorMap[k.split("_")[-1]])
     hists[k].SetTitle("")
-    hists[k].GetXaxis().SetTitle("m_{bb#gamma#gamma} [GeV]")
+    hists[k].GetXaxis().SetTitle("m_{#gamma#gamma} [GeV]")
     hists[k].SetMinimum(0)
     if hists[k].GetMaximum()>hmax: hmax = hists[k].GetMaximum()
     if hists[k].GetMinimum()<hmin: hmin = hists[k].GetMinimum()
@@ -95,7 +104,7 @@ def plotFTest(ssfs,_opt=1,_outdir='./',_extension='',_proc='',_cat='',_mass='125
   hists['data'].SetMarkerColor(1)
   hists['data'].SetLineColor(1)
   hists['data'].SetTitle("")
-  hists['data'].GetXaxis().SetTitle("m_{bb#gamma#gamma} [GeV]")
+  hists['data'].GetXaxis().SetTitle("m_{#gamma#gamma} [GeV]")
   hists['data'].SetMinimum(0)
   hists['data'].GetXaxis().SetRangeUser(105,140)
   if hists['data'].GetMaximum()>hmax: hmax = hists['data'].GetMaximum()
@@ -183,10 +192,11 @@ def plotFTestResults(ssfs,_opt,_outdir="./",_extension='',_proc='',_cat='',_mass
 # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 # Signal fit plots
 # Plot final pdf at MH = 125 (with data) + individual Pdf components
-def plotPdfComponents(ssf,_outdir='./',_extension='',_proc='',_cat=''):
+def plotPdfComponents(ssf, MHLow, MHHigh, _outdir='./',_extension='',_proc='',_cat=''):
   canv = ROOT.TCanvas()
   canv.SetLeftMargin(0.15)
-  ssf.MH.setVal(125)
+  # ssf.MH.setVal(125)
+  ssf.MH.setVal(60)
   LineColorMap = {0:ROOT.kAzure+1,1:ROOT.kRed-4,2:ROOT.kOrange,3:ROOT.kGreen+2,4:ROOT.kMagenta-9}
   pdfs = od()
   hists = od()
@@ -196,20 +206,41 @@ def plotPdfComponents(ssf,_outdir='./',_extension='',_proc='',_cat=''):
   hists['final'].SetLineWidth(2)
   hists['final'].SetLineColor(1)
   hists['final'].SetTitle("")
-  hists['final'].GetXaxis().SetTitle("m_{bb#gamma#gamma} [GeV]")
+  hists['final'].GetXaxis().SetTitle("m_{#gamma#gamma} [GeV]")
   hists['final'].SetMinimum(0)
   if hists['final'].GetMaximum()>hmax: hmax = hists['final'].GetMaximum()
   if hists['final'].GetMinimum()<hmin: hmin = hists['final'].GetMinimum()
+  print("Final PDF: integral =", hists['final'].Integral())
+  print("Final PDF: max bin =", hists['final'].GetMaximum())
+  print("Final PDF: min bin =", hists['final'].GetMinimum())
+  mean = ssf.Pdfs['final'].getVariables().find("mean_dcb_%s_%s"%(ssf.proc, ssf.cat))
+  sigma = ssf.Pdfs['final'].getVariables().find("sigma_dcb_%s_%s"%(ssf.proc, ssf.cat))
+  print("Signal PDF mean =", mean.getVal() if mean else "not found")
+  print("Signal PDF sigma =", sigma.getVal() if sigma else "not found")
+  for x in [55, 60, 65]:
+    ssf.xvar.setVal(x)
+    val = ssf.Pdfs['final'].getVal(ROOT.RooArgSet(ssf.xvar))
+    print("PDF(x=%d) = %g" % (x, val))
+
+
   #hists['final'].GetXaxis().SetRangeUser(115,140)
-  hists['final'].GetXaxis().SetRangeUser(100,150)
+  # hists['final'].GetXaxis().SetRangeUser(100,150)
+  hists['final'].GetXaxis().SetRangeUser(MHLow,MHHigh)
   # Create data histogram
   hists['data'] = ssf.xvar.createHistogram("h_data%s"%_extension,ROOT.RooFit.Binning(ssf.nBins))
-  ssf.DataHists['125'].fillHistogram(hists['data'],ROOT.RooArgList(ssf.xvar))
+  # ssf.DataHists['125'].fillHistogram(hists['data'],ROOT.RooArgList(ssf.xvar))
+  ssf.DataHists['60'].fillHistogram(hists['data'],ROOT.RooArgList(ssf.xvar))
+  print("Integral of data hist =", hists['data'].Integral())
+  print("Max bin =", hists['data'].GetMaximum())
+  print("Data integral =", hists['data'].Integral())
+  print("PDF integral  =", hists['final'].Integral())
+
   hists['data'].SetTitle("")
-  hists['data'].GetXaxis().SetTitle("m_{bb#gamma#gamma} [GeV]")
+  hists['data'].GetXaxis().SetTitle("m_{#gamma#gamma} [GeV]")
   hists['data'].SetMinimum(0)
   #hists['data'].GetXaxis().SetRangeUser(115,140)
-  hists['data'].GetXaxis().SetRangeUser(100,150)
+  # hists['data'].GetXaxis().SetRangeUser(100,150)
+  hists['data'].GetXaxis().SetRangeUser(MHLow,MHHigh)
   hists['data'].Scale(float(ssf.nBins)/1600)
   hists['data'].SetMarkerStyle(20)
   hists['data'].SetMarkerColor(1)
@@ -263,59 +294,177 @@ def plotPdfComponents(ssf,_outdir='./',_extension='',_proc='',_cat=''):
   lat.SetNDC()
   lat.SetTextSize(0.03)
   lat.DrawLatex(0.9,0.92,"( %s , %s , %s )"%(ssf.name,_proc,_cat))
+  chi2 = ssf.getChi2()
+  ndof = ssf.Ndof
+  ratio = chi2/ndof if ndof > 0 else 0.0
+  pvalue = chi2_pvalue_high_precision(chi2, ndof)
+
   lat1 = ROOT.TLatex()
   lat1.SetTextFont(42)
-  lat1.SetTextAlign(11)
+  lat1.SetTextAlign(13)   # left + top anchor
   lat1.SetNDC()
   lat1.SetTextSize(0.035)
-  lat1.DrawLatex(0.65,0.3,"#chi^{2}/n(dof) = %.4f"%(ssf.getChi2()/ssf.Ndof))
+
+  lat1.DrawLatex(
+      0.18, 0.88,
+      "#chi^{2}/n(dof) = %.3f"
+      % ratio
+  )
+
+  lat1.DrawLatex(
+      0.18, 0.84,
+      "#chi^{2} = %.3f ,  n_{dof} = %d"
+      % (chi2, ndof)
+  )
+
+  lat1.DrawLatex(
+      0.18, 0.79,
+      "p-value = %.3e"
+      % pvalue
+  )
+
+  # lat1.DrawLatex(0.65,0.3,"#chi^{2}/n(dof) = %.4f"%(ssf.getChi2()/ssf.Ndof))
 
   canv.Update()
   canv.SaveAs("%s/%sshape_pdf_components_%s_%s.png"%(_outdir,_extension,_proc,_cat))
   canv.SaveAs("%s/%sshape_pdf_components_%s_%s.pdf"%(_outdir,_extension,_proc,_cat))
 
 # Plot final pdf for each mass point
-def plotInterpolation(_finalModel,_outdir='./',_massPoints='120,121,122,123,124,125,126,127,128,129,130'):
+# def plotInterpolation(_finalModel,_outdir='./',_massPoints='120,121,122,123,124,125,126,127,128,129,130'):
+
+  # canv = ROOT.TCanvas()
+#   colors = [ROOT.kRed,ROOT.kCyan,ROOT.kBlue+1,ROOT.kOrange-3,ROOT.kMagenta-7,ROOT.kGreen+1,ROOT.kYellow-7,ROOT.kViolet+6,ROOT.kTeal+1,ROOT.kPink+1,ROOT.kAzure+1]
+#   colorMap = {}
+  # for i, mp in enumerate(_massPoints.split(",")): colorMap[mp] = colors[i]
+  # # Set luminosity
+  # _finalModel.intLumi.setVal(lumiScaleFactor*float(lumiMap[_finalModel.year]))
+  # # Total pdf histograms
+  # dh = od()
+  # hists = od()
+  # hmax = 0.0001 
+  # for mp in _massPoints.split(","):
+  #   _finalModel.MH.setVal(int(mp))
+
+def plotInterpolation(_finalModel,
+                      _outdir='./',
+                      MHLow=120,
+                      MHHigh=130,
+                      step=1):
 
   canv = ROOT.TCanvas()
-  colors = [ROOT.kRed,ROOT.kCyan,ROOT.kBlue+1,ROOT.kOrange-3,ROOT.kMagenta-7,ROOT.kGreen+1,ROOT.kYellow-7,ROOT.kViolet+6,ROOT.kTeal+1,ROOT.kPink+1,ROOT.kAzure+1]
+
+  colors = [
+      ROOT.kRed, ROOT.kCyan, ROOT.kBlue+1, ROOT.kOrange-3,
+      ROOT.kMagenta-7, ROOT.kGreen+1, ROOT.kYellow-7,
+      ROOT.kViolet+6, ROOT.kTeal+1, ROOT.kPink+1, ROOT.kAzure+1
+  ]
+
   colorMap = {}
-  for i, mp in enumerate(_massPoints.split(",")): colorMap[mp] = colors[i]
+
+  # Mass points from numpy.arange
+  mass_points = np.arange(MHLow, MHHigh + 0.0001, step)
+
+  for i, mp in enumerate(mass_points):
+      colorMap[mp] = colors[i % len(colors)]
+
   # Set luminosity
-  _finalModel.intLumi.setVal(lumiScaleFactor*float(lumiMap[_finalModel.year]))
-  # Total pdf histograms
+  _finalModel.intLumi.setVal(lumiScaleFactor * float(lumiMap[_finalModel.year]))
+
   dh = od()
   hists = od()
-  hmax = 0.0001 
-  for mp in _massPoints.split(","):
-    _finalModel.MH.setVal(int(mp))
-    hists[mp] = _finalModel.Pdfs['final'].createHistogram("h_%s"%mp,_finalModel.xvar,ROOT.RooFit.Binning(3200))
-    norm = _finalModel.Functions['final_normThisLumi'].getVal()
-    if norm == 0.: hists[mp].Scale(0.)
-    else: hists[mp].Scale((norm*3200)/(hists[mp].Integral()*_finalModel.xvar.getBins()))
-    if mp in _finalModel.Datasets:
-      hists[mp].SetLineWidth(2)
-    else:
-      hists[mp].SetLineWidth(1)
-      hists[mp].SetLineStyle(2)
-    hists[mp].SetLineColor(colorMap[mp])
-    hists[mp].SetTitle("")
-    if hists[mp].GetMaximum() > hmax: hmax = hists[mp].GetMaximum()
+  hmax = 0.0001
 
-    # Create ROOT datahists and then histograms
-    if mp in _finalModel.Datasets:
-      dh[mp] = ROOT.RooDataHist("dh_%s"%mp,"dh_%s"%mp,ROOT.RooArgSet(_finalModel.xvar),_finalModel.Datasets[mp])
-      hists['data_%s'%mp] = _finalModel.xvar.createHistogram("h_data_%s"%mp,ROOT.RooFit.Binning(_finalModel.xvar.getBins()))
-      dh[mp].fillHistogram(hists['data_%s'%mp],ROOT.RooArgList(_finalModel.xvar))
-      if norm == 0.: hists['data_%s'%mp].Scale(0)
-      else: hists['data_%s'%mp].Scale(norm/(hists['data_%s'%mp].Integral()))
-      hists['data_%s'%mp].SetMarkerStyle(20)
-      hists['data_%s'%mp].SetMarkerColor(colorMap[mp])
-      hists['data_%s'%mp].SetLineColor(colorMap[mp])
+  # for mp in mass_points:
+  #   _finalModel.MH.setVal(int(mp))
+
+  #   hists[mp] = _finalModel.Pdfs['final'].createHistogram("h_%s"%mp,_finalModel.xvar,ROOT.RooFit.Binning(3200))
+  #   norm = _finalModel.Functions['final_normThisLumi'].getVal()
+  #   if norm == 0.: hists[mp].Scale(0.)
+  #   else: hists[mp].Scale((norm*3200)/(hists[mp].Integral()*_finalModel.xvar.getBins()))
+  #   if mp in _finalModel.Datasets:
+  #     hists[mp].SetLineWidth(2)
+  #   else:
+  #     hists[mp].SetLineWidth(1)
+  #     hists[mp].SetLineStyle(2)
+  #   hists[mp].SetLineColor(colorMap[mp])
+  #   hists[mp].SetTitle("")
+  #   if hists[mp].GetMaximum() > hmax: hmax = hists[mp].GetMaximum()
+
+  #   # Create ROOT datahists and then histograms
+  #   if mp in _finalModel.Datasets:
+  #     dh[mp] = ROOT.RooDataHist("dh_%s"%mp,"dh_%s"%mp,ROOT.RooArgSet(_finalModel.xvar),_finalModel.Datasets[mp])
+  #     hists['data_%s'%mp] = _finalModel.xvar.createHistogram("h_data_%s"%mp,ROOT.RooFit.Binning(_finalModel.xvar.getBins()))
+  #     dh[mp].fillHistogram(hists['data_%s'%mp],ROOT.RooArgList(_finalModel.xvar))
+  #     if norm == 0.: hists['data_%s'%mp].Scale(0)
+  #     else: hists['data_%s'%mp].Scale(norm/(hists['data_%s'%mp].Integral()))
+  #     hists['data_%s'%mp].SetMarkerStyle(20)
+  #     hists['data_%s'%mp].SetMarkerColor(colorMap[mp])
+  #     hists['data_%s'%mp].SetLineColor(colorMap[mp])
+  
+  for mp in mass_points:
+    _finalModel.MH.setVal(int(mp))
+
+    key = str(int(mp))        # <<–– string key for maps & names
+    data_key = f"data_{key}"  # <<–– data histogram key
+
+    # --- PDF histogram ---
+    hists[key] = _finalModel.Pdfs['final'].createHistogram(
+        f"h_{key}", _finalModel.xvar, ROOT.RooFit.Binning(3200)
+    )
+
+    norm = _finalModel.Functions['final_normThisLumi'].getVal()
+
+    if norm == 0.:
+        hists[key].Scale(0.)
+    else:
+        hists[key].Scale((norm*3200) /
+                         (hists[key].Integral()*_finalModel.xvar.getBins()))
+
+    # Style PDF curves
+    if key in _finalModel.Datasets:
+        hists[key].SetLineWidth(2)
+    else:
+        hists[key].SetLineWidth(1)
+        hists[key].SetLineStyle(2)
+
+    hists[key].SetLineColor(colorMap[mp])
+    hists[key].SetTitle("")
+
+    if hists[key].GetMaximum() > hmax:
+        hmax = hists[key].GetMaximum()
+
+    # --- DATA histogram (only if dataset exists) ---
+    if key in _finalModel.Datasets:
+
+        dh[key] = ROOT.RooDataHist(
+            f"dh_{key}", f"dh_{key}",
+            ROOT.RooArgSet(_finalModel.xvar),
+            _finalModel.Datasets[key]
+        )
+
+        hists[data_key] = _finalModel.xvar.createHistogram(
+            f"h_{data_key}",
+            ROOT.RooFit.Binning(_finalModel.xvar.getBins())
+        )
+
+        dh[key].fillHistogram(
+            hists[data_key],
+            ROOT.RooArgList(_finalModel.xvar)
+        )
+
+        if norm == 0.:
+            hists[data_key].Scale(0)
+        else:
+            hists[data_key].Scale(norm / hists[data_key].Integral())
+
+        hists[data_key].SetMarkerStyle(20)
+        hists[data_key].SetMarkerColor(colorMap[mp])
+        hists[data_key].SetLineColor(colorMap[mp])
+
 
   # Extract first hist and clone for axes
   haxes = hists[list(hists.keys())[0]].Clone()
-  haxes.GetXaxis().SetTitle("m_{bb#gamma#gamma} [GeV]")
+  haxes.GetXaxis().SetTitle("m_{#gamma#gamma} [GeV]")
   haxes.GetYaxis().SetTitle("Events / %.2f GeV"%((_finalModel.xvar.getMax()-_finalModel.xvar.getMin())/_finalModel.xvar.getBins()))
   haxes.SetMinimum(0)
   haxes.SetMaximum(hmax*1.2)
@@ -348,6 +497,13 @@ def plotInterpolation(_finalModel,_outdir='./',_massPoints='120,121,122,123,124,
 # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 # Plot splines
 def plotSplines(_finalModel,_outdir="./",_nominalMass='125',splinesToPlot=['xs','br','ea','fracRV'], skipVertexScenarioSplit = False):
+  markerStyles = {
+  'norm': 20,
+  'xs': 21,
+  'br': 22,
+  'ea': 23,
+  'fracRV': 33
+}
   if skipVertexScenarioSplit:
     splinesToPlot=['xs','br','ea']
   else:
@@ -386,11 +542,11 @@ def plotSplines(_finalModel,_outdir="./",_nominalMass='125',splinesToPlot=['xs',
   # Draw axes
   haxes = ROOT.TH1F("h_axes_spl","h_axes_spl",int(_finalModel.MHHigh)-int(_finalModel.MHLow),int(_finalModel.MHLow),int(_finalModel.MHHigh))
   haxes.SetTitle("")
-  haxes.GetXaxis().SetTitle("m_{H} [GeV]")
+  haxes.GetXaxis().SetTitle("m_{A} [GeV]")
   haxes.GetXaxis().SetTitleSize(0.05)
   haxes.GetXaxis().SetTitleOffset(0.85)
   haxes.GetXaxis().SetLabelSize(0.035)
-  haxes.GetYaxis().SetTitle("X/X(m_{H}=125)")
+  haxes.GetYaxis().SetTitle(f"X/X(m_{{A}} = {_nominalMass} GeV)")
   haxes.GetYaxis().SetTitleOffset(0.85)
   haxes.GetYaxis().SetTitleSize(0.05)
   haxes.SetMaximum(1.2*xmax)
@@ -405,7 +561,8 @@ def plotSplines(_finalModel,_outdir="./",_nominalMass='125',splinesToPlot=['xs',
   for x, gr in grs.items(): 
     gr.SetLineColor(colorMap[x])
     gr.SetMarkerColor(colorMap[x])
-    gr.SetMarkerStyle(20)
+    gr.SetMarkerStyle(markerStyles[x])
+    # gr.SetMarkerStyle(20)
     gr.Draw("Same PL")
     if x == "norm": leg.AddEntry(gr,"N_{exp}: @%s = %.2f"%(_nominalMass,xnom['norm']))
     if x == "xs": leg.AddEntry(gr,"#sigma: @%s = %.2f pb"%(_nominalMass,xnom['xs']))
@@ -540,7 +697,7 @@ def plotSignalModel(_hists,_opt,_outdir=".",offset=0.02):
   lat0.SetTextSize(0.045)
   lat0.DrawLatex(0.15,0.92,"#bf{CMS} #it{%s}"%_opt.label)
   lat0.DrawLatex(0.77,0.92,"%s TeV"%(sqrts__.split("TeV")[0]))
-  lat0.DrawLatex(0.16+offset,0.83,"H #rightarrow bb#gamma#gamma")
+  lat0.DrawLatex(0.16+offset,0.83,"H #rightarrow #gamma#gamma")
 
   # Load translations
   translateCats = {} if _opt.translateCats is None else LoadTranslations(_opt.translateCats)

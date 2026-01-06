@@ -31,6 +31,7 @@ globalReplacementMap['tutorial'] = od()
 # globalReplacementMap['tutorial']['procWV'] = "GG2H"
 # globalReplacementMap['tutorial']['catWV'] = "EBEB_highR9highR9"
 globalReplacementMap['tutorial']['procWV'] = "WHM40Y2018"
+globalReplacementMap['tutorial']['procWV'] = "WHM60Y2018"
 globalReplacementMap['tutorial']['catWV'] = "DiPho_pt"
 # For RIGHT VERTEX SCENARIO
 #  * default mapping is to use diagonal process from given category 

@@ -32,10 +32,11 @@ globalXSBRMap['example']['THW'] = {'mode':'tHW'}
 # These are not yet stored in Combine, so we will use the constant-factor approach 
 # Setting the values at MH=125.38 GeV
 globalXSBRMap['tutorial'] = od()
-globalXSBRMap['tutorial']['decay'] = {'mode':'hgg'}
+globalXSBRMap['tutorial']['decay'] = {'mode':'constant'}
 globalXSBRMap['tutorial']['GG2H'] = {'mode':'constant', 'factor':51.96}
 globalXSBRMap['tutorial']['VBF'] = {'mode':'constant', 'factor':4.067}
 globalXSBRMap['tutorial']['WHM40Y2018'] = {'mode':'constant', 'factor':1.373}
+globalXSBRMap['tutorial']['WHM60Y2018'] = {'mode':'constant', 'factor':1.373}
 
 # STXS analysis: add factor for bin composition
 globalXSBRMap['STXS'] = od()

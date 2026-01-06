@@ -21,13 +21,15 @@ import HiggsAnalysis.CombinedLimit.PhysicsModel as models
 class dummy_options:
   def __init__(self):
     self.physModel = "HiggsAnalysis.CombinedLimit.PhysicsModel:floatingHiggsMass"
-    self.physOpt = ["higgsMassRange=90,250"]
+    # self.physOpt = ["higgsMassRange=90,250"]
+    self.physOpt = ["higgsMassRange=53,66"]
     self.bin = True
     self.fileName = "dummy.root"
     self.cexpr = False
     self.out = "wsdefault"
     self.verbose = 0
-    self.mass = 125
+    # self.mass = 125
+    self.mass = 60.0
     self.funcXSext = "dummy"
 
 # Functions to get XS/BR
@@ -39,38 +41,49 @@ def getBR(_SM,_MHVar,_mh,_dm):
   return _SM.modelBuilder.out.function("SM_BR_%s"%_dm).getVal()
 
 # Function to initialise XS values from combine
+# def initialiseXSBR():
+#   options=dummy_options()
+#   DC = Datacard()
+#   MB = ModelBuilder(DC, options)
+#   physics = models.floatingHiggsMass
+#   physics.setPhysicsOptions(options.physOpt)
+#   MB.setPhysics(physics)
+#   MB.physics.doParametersOfInterest()
+#   SM = SMHiggsBuilder(MB)
+#   MHVar = SM.modelBuilder.out.var("MH")
+
+#   # Make XS and BR
+#   SM.makeBR(decayMode)
+#   for pm in productionModes: SM.makeXS(pm,sqrts__)
+
+#   # Store numpy arrays for each production mode in ordered dict
+#   xsbr = od()
+#   for pm in productionModes: xsbr[pm] = []
+#   xsbr[decayMode] = []
+#   xsbr['constant'] = []
+#   # mh = 120.
+#   # while( mh < 130.05 ):
+#   mh = 50.0
+#   while( mh < 70.0 ):
+#     for pm in productionModes: xsbr[pm].append(getXS(SM,MHVar,mh,pm))
+#     xsbr[decayMode].append(getBR(SM,MHVar,mh,decayMode))
+#     xsbr['constant'].append(1.)
+#     mh += 0.1
+#   for pm in productionModes: xsbr[pm] = np.asarray(xsbr[pm])
+#   xsbr[decayMode] = np.asarray(xsbr[decayMode])
+#   xsbr['constant'] = np.asarray(xsbr['constant'])
+#   # If ggZH and ZH in production modes then make qqZH numpy array
+#   if('ggZH' in productionModes)&('ZH' in productionModes): xsbr['qqZH'] = xsbr['ZH']-xsbr['ggZH']
+#   return xsbr
+
 def initialiseXSBR():
-  options=dummy_options()
-  DC = Datacard()
-  MB = ModelBuilder(DC, options)
-  physics = models.floatingHiggsMass
-  physics.setPhysicsOptions(options.physOpt)
-  MB.setPhysics(physics)
-  MB.physics.doParametersOfInterest()
-  SM = SMHiggsBuilder(MB)
-  MHVar = SM.modelBuilder.out.var("MH")
+    xsbr = od()
+    for pm in productionModes:
+        xsbr[pm] = np.ones(1000)   # or constant
+    xsbr[decayMode] = np.ones(1000)
+    xsbr['constant'] = np.ones(1000)
+    return xsbr
 
-  # Make XS and BR
-  SM.makeBR(decayMode)
-  for pm in productionModes: SM.makeXS(pm,sqrts__)
-
-  # Store numpy arrays for each production mode in ordered dict
-  xsbr = od()
-  for pm in productionModes: xsbr[pm] = []
-  xsbr[decayMode] = []
-  xsbr['constant'] = []
-  mh = 120.
-  while( mh < 130.05 ):
-    for pm in productionModes: xsbr[pm].append(getXS(SM,MHVar,mh,pm))
-    xsbr[decayMode].append(getBR(SM,MHVar,mh,decayMode))
-    xsbr['constant'].append(1.)
-    mh += 0.1
-  for pm in productionModes: xsbr[pm] = np.asarray(xsbr[pm])
-  xsbr[decayMode] = np.asarray(xsbr[decayMode])
-  xsbr['constant'] = np.asarray(xsbr['constant'])
-  # If ggZH and ZH in production modes then make qqZH numpy array
-  if('ggZH' in productionModes)&('ZH' in productionModes): xsbr['qqZH'] = xsbr['ZH']-xsbr['ggZH']
-  return xsbr
 
 # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~   
 class FinalModel:
@@ -134,7 +147,8 @@ class FinalModel:
   # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
   # Functions to get XS, BR and EA splines for given proc/decay from map
   def buildXSBRSplines(self):
-    mh = np.linspace(120.,130.,101)
+    # mh = np.linspace(120.,130.,101)
+    mh = np.linspace(50.0,70.0,101)
     # XS
     print("Debug: Building XS spline for proc %s"%self.proc)
     fp = self.xsbrMap[self.proc]['factor'] if 'factor' in self.xsbrMap[self.proc] else 1.
@@ -411,6 +425,7 @@ class FinalModel:
   # Function for saving to output workspace
   def save(self,wsout):
     wsout.imp = getattr(wsout,"import")
+    print("Name of the final PDF", self.Pdfs['final'].GetName())
     wsout.imp(self.Pdfs['final'],ROOT.RooFit.RecycleConflictNodes())
     wsout.imp(self.Functions['final_norm'],ROOT.RooFit.RecycleConflictNodes())
     wsout.imp(self.Functions['final_normThisLumi'],ROOT.RooFit.RecycleConflictNodes())

@@ -5,13 +5,13 @@ _year = '2018'
 signalScriptCfg = {
   
   # Setup
-  'inputWSDir':'/eos/user/b/bbapi/My_Analysis/NTuples_pretest_full/dr_ele_pho/root/WHM40-RunIISummer20UL18NanoAODv2/ws_WHM40Y2018/',
+  'inputWSDir':'/eos/user/b/bbapi/My_Analysis/NTuples_bbgg/dr_ele_pho/root/WHM60-RunIISummer20UL18NanoAODv2/ws_WHM60Y2018/',
   'procs':'auto', # if auto: inferred automatically from filenames
   'cats':'auto', # if auto: inferred automatically from (0) workspace
   'ext':'dcb_%s'%_year,
   'analysis':'tutorial', # To specify which replacement dataset mapping (defined in ./python/replacementMap.py)
   'year':'%s'%_year, # Use 'combined' if merging all years: not recommended
-  'massPoints':'125',
+  'massPoints':'60',
 
   #Photon shape systematics  
   'scales':'', # separate nuisance per year
@@ -26,3 +26,4 @@ signalScriptCfg = {
   #'queue':'espresso',
 
 }
+

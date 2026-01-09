@@ -58,7 +58,7 @@ def add_vars_to_workspace(_ws=None,_data=None,_stxsVar=None):
     if var == "CMS_hgg_mass": 
       # _vars[var] = ROOT.RooRealVar(var,var,125.,100.,180.)
       _vars[var] = ROOT.RooRealVar(var,var,opt.varNomi,opt.varStart,opt.varEnd)
-      _vars[var].setBins(160)
+      _vars[var].setBins(150)
       # _vars[var].setBins(200)
     elif var == "dZ": 
       _vars[var] = ROOT.RooRealVar(var,var,0.,-20.,20.)

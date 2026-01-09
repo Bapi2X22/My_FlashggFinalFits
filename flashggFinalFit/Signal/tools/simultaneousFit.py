@@ -120,6 +120,7 @@ def calcChi2(x,pdf,d,errorType="Poisson",_verbose=False,fitRange=[50,70]):
     #eDataPoisson = 0.5*(eHi+eLo)
     eDataPoisson = np.maximum(eHi,eLo) 
     #eDataPoisson = (nPdf>nData)*eHi + (nPdf<=nData)*eLo 
+    print("Final eDataPoisson (Poisson Interval): ", eDataPoisson)
     e = eDataPoisson
     # Calculate chi2 terms
     terms = (nPdf-nData)**2/(eDataPoisson**2)
@@ -151,9 +152,10 @@ def calcChi2(x,pdf,d,errorType="Poisson",_verbose=False,fitRange=[50,70]):
   return result,k
 
 # Function to add chi2 for multiple mass points
-def nChi2Addition(X,ssf, fitRange=[50,70]):
+def nChi2Addition(X,ssf):
   # X: vector of param values (updated with minimise function)
   # Loop over parameters and set RooVars
+  fitRange = [ssf.MHLow, ssf.MHHigh]
   errorType=ssf.errorType
   for i in range(len(X)): ssf.FitParameters[i].setVal(X[i])
   # Loop over datasets: adding chi2 for each mass point
@@ -339,7 +341,7 @@ class SimultaneousFit:
       # Relative fractions: also polynomials of order MHPolyOrder (define up to n=nGaussians-1)
       if g < nGaussians-1:
         self.Varlists['frac_g%g'%g] = ROOT.RooArgList("frac_g%g_coeffs"%g)
-        for po in range(0,self.MHPolyOrder+1):
+        for po in range(0,self.MHPolyOrder+1):  
           if po == 0:
             self.Vars['frac_g%g_p%g'%(g,po)] = ROOT.RooRealVar("frac_g%g_p%g"%(g,po),"frac_g%g_p%g"%(g,po),0.5-0.05*g,pLUT['FracGaussian']['p%g'%po][1],pLUT['FracGaussian']['p%g'%po][2])
           else:
@@ -426,7 +428,7 @@ class SimultaneousFit:
     x = self.extractX0()
     print("x :", x)
     # self.Chi2 = nChi2Addition(x,self, errorType=self.errorType, fitRange=[self.MHLow,self.MHHigh])
-    self.Chi2 = nChi2Addition(x,self, fitRange=[self.MHLow,self.MHHigh])
+    self.Chi2 = nChi2Addition(x,self)
     return self.Chi2
 
   # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~   
@@ -434,7 +436,7 @@ class SimultaneousFit:
   def getReducedChi2(self,verbose=False):
     x = self.extractX0()
     # self.Chi2 = nChi2Addition(x,self, errorType=self.errorType, fitRange=[self.MHLow,self.MHHigh])
-    self.Chi2 = nChi2Addition(x,self, fitRange=[self.MHLow,self.MHHigh])
+    self.Chi2 = nChi2Addition(x,self)
     return self.Chi2/int(self.Ndof)
 
 # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~  

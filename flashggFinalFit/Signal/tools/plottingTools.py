@@ -12,6 +12,41 @@ def chi2_pvalue_high_precision(chi2_val, ndof):
     Avoids floating underflow for very small p-values.
     """
     return gammaincc(ndof/2.0, chi2_val/2.0)
+  
+def find_free_legend_position(hist):
+    """
+    Returns a tuple (x1,y1,x2,y2) choosing a region with least content.
+    Candidate regions: top-left, top-right, bottom-left, bottom-right
+    """
+    nbins = hist.GetNbinsX()
+    maxy = hist.GetMaximum()
+
+    regions = {
+        "TL": (0,   int(0.50*nbins)),          # left half
+        "TR": (int(0.50*nbins), nbins),        # right half
+        "BL": (0,   int(0.30*nbins)),          # lower-left region
+        "BR": (int(0.30*nbins), int(0.60*nbins))  # lower-right region
+    }
+
+
+    region_sums = {}
+    for key,(b1,b2) in regions.items():
+        s = 0
+        for b in range(b1,b2):
+            s += hist.GetBinContent(b)
+        region_sums[key] = s
+
+    # pick lowest-occupancy region
+    best = min(region_sums, key=region_sums.get)
+
+    if best == "TL": return (0.18,0.65,0.42,0.87)
+    if best == "TR": return (0.58,0.65,0.86,0.87)
+    # if best == "BL": return (0.18,0.18,0.42,0.40)
+    if best == "BL": return (0.18,0.28,0.42,0.50)
+    if best == "BR": return (0.64,0.18,0.90,0.40)
+
+    return (0.58,0.65,0.86,0.87)  # fallback
+
 
 def LoadTranslations(jsonfilename):
     with open(jsonfilename) as jsonfile:
@@ -76,7 +111,7 @@ def getEffSigma(_h):
 # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 # Ftest: plots
 # Plot possible nGauss fits and chi2 values
-def plotFTest(ssfs,_opt=1,_outdir='./',_extension='',_proc='',_cat='',_mass='125'):
+def plotFTest_old(ssfs,_opt=1,_outdir='./',_extension='',_proc='',_cat='',_mass='125'):
   canv = ROOT.TCanvas()
   canv.SetLeftMargin(0.15)
   LineColorMap = {'1':ROOT.kAzure+1,'2':ROOT.kRed-4,'3':ROOT.kGreen+2,'4':ROOT.kMagenta-9,'5':ROOT.kOrange}
@@ -189,14 +224,211 @@ def plotFTestResults(ssfs,_opt,_outdir="./",_extension='',_proc='',_cat='',_mass
   canv.SaveAs("%s/fTest_%s_%s_%s_chi2_vs_nGauss.png"%(_outdir,_cat,_proc,_extension))
   canv.SaveAs("%s/fTest_%s_%s_%s_chi2_vs_nGauss.pdf"%(_outdir,_cat,_proc,_extension))
 
+
+def plotFTest(ssfs,_opt=1,_outdir='./',_extension='',_proc='',_cat='',_mass='125'):
+  canv = ROOT.TCanvas()
+  canv.SetLeftMargin(0.15)
+  LineColorMap = {'1':ROOT.kAzure+1,'2':ROOT.kRed-4,'3':ROOT.kGreen+2,'4':ROOT.kMagenta-9,'5':ROOT.kOrange}
+  pdfs = od()
+  hists = od()
+  hmax, hmin = 0, 0
+  # Loop over nGauss fits
+  for k,ssf in ssfs.items():
+    ssf.MH.setVal(int(_mass))
+    hists[k] = ssf.Pdfs['final'].createHistogram("h_%s_%s"%(k,_extension),ssf.xvar,ROOT.RooFit.Binning(1600))
+    if int(k.split("_")[-1]) == _opt: hists[k].SetLineWidth(3)
+    else: hists[k].SetLineWidth(1)
+    hists[k].SetLineColor(LineColorMap[k.split("_")[-1]])
+    hists[k].SetTitle("")
+    hists[k].GetXaxis().SetTitle("m_{#gamma#gamma} [GeV]")
+    hists[k].SetMinimum(0)
+    if hists[k].GetMaximum()>hmax: hmax = hists[k].GetMaximum()
+    if hists[k].GetMinimum()<hmin: hmin = hists[k].GetMinimum()
+    hists[k].GetXaxis().SetRangeUser(105,140)
+  # Extract data histogram
+  hists['data'] = ssf.xvar.createHistogram("h_data%s"%_extension,ROOT.RooFit.Binning(ssf.nBins))
+  ssf.DataHists[_mass].fillHistogram(hists['data'],ROOT.RooArgList(ssf.xvar))
+  hists['data'].Scale(float(ssf.nBins)/1600)
+  hists['data'].SetMarkerStyle(20)
+  hists['data'].SetMarkerColor(1)
+  hists['data'].SetLineColor(1)
+  hists['data'].SetTitle("")
+  hists['data'].GetXaxis().SetTitle("m_{#gamma#gamma} [GeV]")
+  hists['data'].SetMinimum(0)
+  hists['data'].GetXaxis().SetRangeUser(105,140)
+  if hists['data'].GetMaximum()>hmax: hmax = hists['data'].GetMaximum()
+  if hists['data'].GetMinimum()<hmin: hmin = hists['data'].GetMinimum()
+
+  # Loop over histograms and plot
+  hists['data'].SetMaximum(1.2*hmax)
+  hists['data'].SetMinimum(1.2*hmin)
+  hists['data'].Draw("PE")
+  for k,h in hists.items():
+    if k == "data": continue
+    h.Draw("HIST SAME")
+
+  # Legend & Text
+  X1,Y1,X2,Y2 = find_free_legend_position(hists['data'])
+  # leg = ROOT.TLegend(0.55,0.3,0.86,0.8)
+  leg = ROOT.TLegend(X1,Y1,X2,Y2)
+  leg.SetFillStyle(0)
+  leg.SetLineColor(0)
+  leg.SetBorderSize(0)
+  leg.SetTextSize(0.03)
+  leg.AddEntry(hists['data'],"Simulation","ep")
+  for k,ssf in ssfs.items(): 
+    if int(k.split("_")[-1]) == _opt: leg.AddEntry(hists[k],"#bf{N_{gauss} = %s}: #chi^{2}/n(dof) = %.4f"%(k.split("_")[-1],ssf.getReducedChi2()),"L")
+    else: leg.AddEntry(hists[k],"N_{gauss} = %s: #chi^{2}/n(dof) = %.4f"%(k.split("_")[-1],ssf.getReducedChi2()),"L")
+  leg.Draw("Same")
+  # Add Latex
+  lat = ROOT.TLatex()
+  lat.SetTextFont(42)
+  lat.SetTextAlign(31)
+  lat.SetNDC()
+  lat.SetTextSize(0.03)
+  lat.DrawLatex(0.9,0.92,"( %s , %s , %s )"%(_extension,_proc,_cat))
+
+  canv.Update()
+  canv.SaveAs("%s/fTest_%s_%s_%s.png"%(_outdir,_cat,_proc,_extension))
+  canv.SaveAs("%s/fTest_%s_%s_%s.pdf"%(_outdir,_cat,_proc,_extension))
+
+
+  # -----------------------------
+  # ZOOMED VERSION (+/- 10 GeV around MH)
+  # -----------------------------
+  zoom_low  = float(_mass) - 10.
+  zoom_high = float(_mass) + 10.
+
+  # canv_zoom = ROOT.TCanvas()
+  # canv_zoom.SetLeftMargin(0.15)
+
+  canv_zoom = ROOT.TCanvas("canv_zoom","",900,650)
+  canv_zoom.SetLeftMargin(0.14)
+  canv_zoom.SetRightMargin(0.05)
+  canv_zoom.SetBottomMargin(0.12)
+  canv_zoom.SetTopMargin(0.08)
+  hists_zoom = od()
+  hmax_zoom, hmin_zoom = 0., 0.
+
+  # --- Clone & zoom histograms ---
+  for k,h in hists.items():
+    hists_zoom[k] = h.Clone("h_zoom_%s"%k)
+    hists_zoom[k].GetXaxis().SetRangeUser(zoom_low, zoom_high)
+
+    if hists_zoom[k].GetMaximum() > hmax_zoom:
+      hmax_zoom = hists_zoom[k].GetMaximum()
+    if hists_zoom[k].GetMinimum() < hmin_zoom:
+      hmin_zoom = hists_zoom[k].GetMinimum()
+
+  # --- Axis ranges ---
+  hists_zoom['data'].SetMaximum(1.25*hmax_zoom)
+  hists_zoom['data'].SetMinimum(0.)
+
+  # --- Draw ---
+  hists_zoom['data'].Draw("PE")
+  for k,h in hists_zoom.items():
+    if k == "data": continue
+    h.Draw("HIST SAME")
+
+  # --- Legend ---
+  X1,Y1,X2,Y2 = find_free_legend_position(hists_zoom['data'])
+  leg_zoom = ROOT.TLegend(X1,Y1,X2,Y2)
+  leg_zoom.SetFillStyle(0)
+  leg_zoom.SetLineColor(0)
+  leg_zoom.SetBorderSize(0)
+  leg_zoom.SetTextSize(0.025)
+
+  leg_zoom.AddEntry(hists_zoom['data'],"Simulation","ep")
+
+  for k,ssf in ssfs.items():
+    nG = k.split("_")[-1]
+    label = "N_{gauss} = %s: #chi^{2}/n(dof) = %.4f" % (
+              nG, ssf.getReducedChi2()
+            )
+    if int(nG) == _opt:
+      label = "#bf{%s}" % label
+
+    leg_zoom.AddEntry(hists_zoom[k], label, "L")
+
+  leg_zoom.Draw("Same")
+
+  # --- Text ---
+  lat_zoom = ROOT.TLatex()
+  lat_zoom.SetTextFont(42)
+  lat_zoom.SetTextAlign(31)
+  lat_zoom.SetNDC()
+  lat_zoom.SetTextSize(0.03)
+  lat_zoom.DrawLatex(
+      0.92, 0.94,
+      "( %s , %s , %s )"%(_extension,_proc,_cat)
+  )
+
+  canv_zoom.Update()
+  canv_zoom.SaveAs(
+      "%s/fTest_%s_%s_%s_zoom10GeV.png"%(_outdir,_cat,_proc,_extension)
+  )
+  canv_zoom.SaveAs(
+      "%s/fTest_%s_%s_%s_zoom10GeV.pdf"%(_outdir,_cat,_proc,_extension)
+  )
+
+
+# # Plot reduced chi2 vs nGauss
+# def plotFTestResults(ssfs,_opt,_outdir="./",_extension='',_proc='',_cat='',_mass='125'):
+#   canv = ROOT.TCanvas()
+#   gr = ROOT.TGraph()
+#   # Loop over nGuassians
+#   p = 0
+#   xmax = 1
+#   ymax = -1
+#   for k,ssf in ssfs.items():
+#     ssf.MH.setVal(int(_mass))
+#     x = int(k.split("_")[-1])
+#     if x > xmax: xmax = x
+#     y = ssf.getReducedChi2()
+#     if y > ymax: ymax = y
+#     gr.SetPoint(p,x,y)
+#     p += 1
+
+#   # Draw axes
+#   haxes = ROOT.TH1F("h_axes_%s_%s"%(_proc,_extension),"h_axes_%s_%s"%(_proc,_extension),xmax+1,0,xmax+1)
+#   haxes.SetTitle("")
+#   haxes.GetXaxis().SetTitle("N_{gauss}")
+#   haxes.GetXaxis().SetTitleSize(0.05)
+#   haxes.GetXaxis().SetTitleOffset(0.85)
+#   haxes.GetXaxis().SetLabelSize(0.035)
+#   haxes.GetYaxis().SetTitle("#chi^{2} / n(dof)")
+#   haxes.GetYaxis().SetTitleOffset(0.85)
+#   haxes.GetYaxis().SetTitleSize(0.05)
+#   haxes.SetMaximum(1.2*ymax)
+#   haxes.SetMinimum(0)
+#   haxes.Draw()
+#   # Draw graph
+#   if "RV" in _extension: gr.SetLineColor(ROOT.kRed-4)
+#   elif "WV" in _extension: gr.SetLineColor(ROOT.kAzure+1)
+#   else: gr.SetLineColor(1)
+#   gr.SetMarkerColor(1)
+#   gr.SetMarkerStyle(20)
+#   gr.Draw("Same PL")
+#   # Add Latex
+#   lat = ROOT.TLatex()
+#   lat.SetTextFont(42)
+#   lat.SetTextAlign(31)
+#   lat.SetNDC()
+#   lat.SetTextSize(0.03)
+#   lat.DrawLatex(0.9,0.92,"( %s , %s , %s )"%(_extension,_proc,_cat))
+#   lat.DrawLatex(0.6,0.75,"Optimum N_{gauss} = %s"%_opt)
+#   canv.Update()
+#   canv.SaveAs("%s/fTest_%s_%s_%s_chi2_vs_nGauss.png"%(_outdir,_cat,_proc,_extension))
+#   canv.SaveAs("%s/fTest_%s_%s_%s_chi2_vs_nGauss.pdf"%(_outdir,_cat,_proc,_extension))
+
 # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 # Signal fit plots
 # Plot final pdf at MH = 125 (with data) + individual Pdf components
-def plotPdfComponents(ssf, MHLow, MHHigh, _outdir='./',_extension='',_proc='',_cat=''):
+def plotPdfComponents_old(ssf, MH, MHLow, MHHigh, _outdir='./',_extension='',_proc='',_cat=''):
   canv = ROOT.TCanvas()
   canv.SetLeftMargin(0.15)
   # ssf.MH.setVal(125)
-  ssf.MH.setVal(60)
+  ssf.MH.setVal(int(MH))
   LineColorMap = {0:ROOT.kAzure+1,1:ROOT.kRed-4,2:ROOT.kOrange,3:ROOT.kGreen+2,4:ROOT.kMagenta-9}
   pdfs = od()
   hists = od()
@@ -217,7 +449,7 @@ def plotPdfComponents(ssf, MHLow, MHHigh, _outdir='./',_extension='',_proc='',_c
   sigma = ssf.Pdfs['final'].getVariables().find("sigma_dcb_%s_%s"%(ssf.proc, ssf.cat))
   print("Signal PDF mean =", mean.getVal() if mean else "not found")
   print("Signal PDF sigma =", sigma.getVal() if sigma else "not found")
-  for x in [55, 60, 65]:
+  for x in [int(MH)-5, int(MH), int(MH)+5]:
     ssf.xvar.setVal(x)
     val = ssf.Pdfs['final'].getVal(ROOT.RooArgSet(ssf.xvar))
     print("PDF(x=%d) = %g" % (x, val))
@@ -229,7 +461,7 @@ def plotPdfComponents(ssf, MHLow, MHHigh, _outdir='./',_extension='',_proc='',_c
   # Create data histogram
   hists['data'] = ssf.xvar.createHistogram("h_data%s"%_extension,ROOT.RooFit.Binning(ssf.nBins))
   # ssf.DataHists['125'].fillHistogram(hists['data'],ROOT.RooArgList(ssf.xvar))
-  ssf.DataHists['60'].fillHistogram(hists['data'],ROOT.RooArgList(ssf.xvar))
+  ssf.DataHists[MH].fillHistogram(hists['data'],ROOT.RooArgList(ssf.xvar))
   print("Integral of data hist =", hists['data'].Integral())
   print("Max bin =", hists['data'].GetMaximum())
   print("Data integral =", hists['data'].Integral())
@@ -344,6 +576,256 @@ def plotPdfComponents(ssf, MHLow, MHHigh, _outdir='./',_extension='',_proc='',_c
   # hmax = 0.0001 
   # for mp in _massPoints.split(","):
   #   _finalModel.MH.setVal(int(mp))
+
+
+
+
+def plotPdfComponents(ssf, MH, MHLow, MHHigh, _outdir='./',_extension='',_proc='',_cat=''):
+  canv = ROOT.TCanvas()
+  canv.SetLeftMargin(0.15)
+  # ssf.MH.setVal(125)
+  ssf.MH.setVal(int(MH))
+  LineColorMap = {0:ROOT.kAzure+1,1:ROOT.kRed-4,2:ROOT.kOrange,3:ROOT.kGreen+2,4:ROOT.kMagenta-9}
+  pdfs = od()
+  hists = od()
+  hmax, hmin = 0, 0
+  # Total pdf histogram
+  hists['final'] = ssf.Pdfs['final'].createHistogram("h_final%s"%_extension,ssf.xvar,ROOT.RooFit.Binning(1600))
+  hists['final'].SetLineWidth(2)
+  hists['final'].SetLineColor(1)
+  hists['final'].SetTitle("")
+  hists['final'].GetXaxis().SetTitle("m_{#gamma#gamma} [GeV]")
+  hists['final'].SetMinimum(0)
+  if hists['final'].GetMaximum()>hmax: hmax = hists['final'].GetMaximum()
+  if hists['final'].GetMinimum()<hmin: hmin = hists['final'].GetMinimum()
+  print("Final PDF: integral =", hists['final'].Integral())
+  print("Final PDF: max bin =", hists['final'].GetMaximum())
+  print("Final PDF: min bin =", hists['final'].GetMinimum())
+  mean = ssf.Pdfs['final'].getVariables().find("mean_dcb_%s_%s"%(ssf.proc, ssf.cat))
+  sigma = ssf.Pdfs['final'].getVariables().find("sigma_dcb_%s_%s"%(ssf.proc, ssf.cat))
+  print("Signal PDF mean =", mean.getVal() if mean else "not found")
+  print("Signal PDF sigma =", sigma.getVal() if sigma else "not found")
+  for x in [int(MH)-5, int(MH), int(MH)+5]:
+    ssf.xvar.setVal(x)
+    val = ssf.Pdfs['final'].getVal(ROOT.RooArgSet(ssf.xvar))
+    print("PDF(x=%d) = %g" % (x, val))
+
+
+  #hists['final'].GetXaxis().SetRangeUser(115,140)
+  # hists['final'].GetXaxis().SetRangeUser(100,150)
+  hists['final'].GetXaxis().SetRangeUser(MHLow,MHHigh)
+  # Create data histogram
+  hists['data'] = ssf.xvar.createHistogram("h_data%s"%_extension,ROOT.RooFit.Binning(ssf.nBins))
+  # ssf.DataHists['125'].fillHistogram(hists['data'],ROOT.RooArgList(ssf.xvar))
+  ssf.DataHists[MH].fillHistogram(hists['data'],ROOT.RooArgList(ssf.xvar))
+  print("Integral of data hist =", hists['data'].Integral())
+  print("Max bin =", hists['data'].GetMaximum())
+  print("Data integral =", hists['data'].Integral())
+  print("PDF integral  =", hists['final'].Integral())
+
+  hists['data'].SetTitle("")
+  hists['data'].GetXaxis().SetTitle("m_{#gamma#gamma} [GeV]")
+  hists['data'].SetMinimum(0)
+  #hists['data'].GetXaxis().SetRangeUser(115,140)
+  # hists['data'].GetXaxis().SetRangeUser(100,150)
+  hists['data'].GetXaxis().SetRangeUser(MHLow,MHHigh)
+
+  print("\n=== Raw (unscaled) data histogram ===")
+  print("bin  x_center   raw_content    raw_error")
+
+  for ibin in range(1, hists['data'].GetNbinsX() + 1):
+      content = hists['data'].GetBinContent(ibin)
+      error   = hists['data'].GetBinError(ibin)
+
+      if content <= 0:
+          continue
+
+      xcenter = hists['data'].GetXaxis().GetBinCenter(ibin)
+
+      print(
+          f"{ibin:4d}  {xcenter:8.3f}   {content:10.6f}   ± {error:10.6f}"
+      )
+
+
+  hists['data'].Scale(float(ssf.nBins)/1600)
+
+  print("\n=== Data histogram bin contents and errors ===")
+  print("bin  x_center   content        error")
+
+  for ibin in range(1, hists['data'].GetNbinsX() + 1):
+      content = hists['data'].GetBinContent(ibin)
+      error   = hists['data'].GetBinError(ibin)
+
+      # skip empty bins to reduce spam
+      if content <= 0:
+          continue
+
+      xcenter = hists['data'].GetXaxis().GetBinCenter(ibin)
+
+      print(
+          f"{ibin:4d}  {xcenter:8.3f}   {content:10.6f}   ± {error:10.6f}"
+      )
+
+
+  hists['data'].SetMarkerStyle(20)
+  hists['data'].SetMarkerColor(1)
+  hists['data'].SetLineColor(1)
+  if hists['data'].GetMaximum()>hmax: hmax = hists['data'].GetMaximum()
+  if hists['data'].GetMinimum()<hmin: hmin = hists['data'].GetMinimum()
+  # Draw histograms
+  hists['data'].SetMaximum(1.2*hmax)
+  hists['data'].SetMinimum(1.2*hmin)
+  hists['data'].Draw("PE")
+  hists['final'].Draw("Same HIST")
+  # Individual Gaussian histograms
+  for k,v in ssf.Pdfs.items():
+    if k == 'final': continue
+    pdfs[k] = v
+  if len(pdfs.keys())!=1:
+    pdfItr = 0
+    for k,v in pdfs.items():
+      if pdfItr == 0:
+        if "gaus" in k: frac = ssf.Pdfs['final'].getComponents().getRealValue("frac_g0_constrained")
+        else: frac = ssf.Pdfs['final'].getComponents().getRealValue("frac_constrained")
+      else:
+        frac = ssf.Pdfs['final'].getComponents().getRealValue("%s_%s_recursive_fraction_%s_%s"%(ssf.proc,ssf.cat,k,pdfItr+1))
+      # Create histogram with 1600 bins
+      hists[k] = v.createHistogram("h_%s%s"%(k,_extension),ssf.xvar,ROOT.RooFit.Binning(1600))
+      hists[k].Scale(frac)
+      hists[k].SetLineColor(LineColorMap[pdfItr])
+      hists[k].SetLineWidth(2)
+      hists[k].SetLineStyle(2)
+      hists[k].Draw("HIST SAME")
+      pdfItr += 1
+  # Add legend
+  X1,Y1,X2,Y2 = find_free_legend_position(hists['data'])
+  # leg = ROOT.TLegend(0.58,0.6,0.86,0.8)
+  leg = ROOT.TLegend(X1,Y1,X2,Y2)
+  leg.SetFillStyle(0)
+  leg.SetLineColor(0)
+  leg.SetBorderSize(0)
+  leg.SetTextSize(0.04)
+  leg.AddEntry(hists['data'],"Simulation","ep")
+  leg.AddEntry(hists['final'],"Parametric Model","L")
+  leg.Draw("Same")
+  if len(pdfs.keys())!=1:
+    # leg1 = ROOT.TLegend(0.6,0.4,0.86,0.6)
+    # leg1.SetFillStyle(0)
+    # leg1.SetLineColor(0)
+    # leg1.SetTextSize(0.035)
+    # for k,v in pdfs.items(): leg1.AddEntry(hists[k],k,"L")
+    # leg1.Draw("Same")
+    for k,v in pdfs.items(): leg.AddEntry(hists[k],k,"L")
+    leg.Draw("Same")
+  # Add Latex
+  lat = ROOT.TLatex()
+  lat.SetTextFont(42)
+  lat.SetTextAlign(31)
+  lat.SetNDC()
+  lat.SetTextSize(0.03)
+  lat.DrawLatex(0.9,0.92,"( %s , %s , %s )"%(ssf.name,_proc,_cat))
+  chi2 = ssf.getChi2()
+  ndof = ssf.Ndof
+  ratio = chi2/ndof if ndof > 0 else 0.0
+  pvalue = chi2_pvalue_high_precision(chi2, ndof)
+
+  lat1 = ROOT.TLatex()
+  lat1.SetTextFont(42)
+  lat1.SetTextAlign(13)   # left + top anchor
+  lat1.SetNDC()
+  lat1.SetTextSize(0.035)
+
+  lat1.DrawLatex(
+      0.18, 0.88,
+      "#chi^{2}/n(dof) = %.3f"
+      % ratio
+  )
+
+  lat1.DrawLatex(
+      0.18, 0.84,
+      "#chi^{2} = %.3f ,  n_{dof} = %d"
+      % (chi2, ndof)
+  )
+
+  lat1.DrawLatex(
+      0.18, 0.79,
+      "p-value = %.3e"
+      % pvalue
+  )
+
+  # lat1.DrawLatex(0.65,0.3,"#chi^{2}/n(dof) = %.4f"%(ssf.getChi2()/ssf.Ndof))
+
+  canv.Update()
+  canv.SaveAs("%s/%sshape_pdf_components_%s_%s.png"%(_outdir,_extension,_proc,_cat))
+  canv.SaveAs("%s/%sshape_pdf_components_%s_%s.pdf"%(_outdir,_extension,_proc,_cat))
+
+
+    # -----------------------------
+  # SAVE ZOOMED VERSION (+/- 10 GeV)
+  # -----------------------------
+  zoom_low  = int(MH) - 10
+  zoom_high = int(MH) + 10
+
+  canv_zoom = ROOT.TCanvas("canv_zoom","",800,700)
+  canv_zoom.SetLeftMargin(0.15)
+
+  # clone histograms so we don't affect originals
+  h_data_zoom  = hists['data'].Clone("h_data_zoom")
+  h_final_zoom = hists['final'].Clone("h_final_zoom")
+
+  h_data_zoom.GetXaxis().SetRangeUser(zoom_low, zoom_high)
+  h_final_zoom.GetXaxis().SetRangeUser(zoom_low, zoom_high)
+
+  # recompute y-max in zoom window
+  ymax = max(h_data_zoom.GetMaximum(), h_final_zoom.GetMaximum())
+  h_data_zoom.SetMaximum(1.25*ymax)
+
+  h_data_zoom.Draw("PE")
+  h_final_zoom.Draw("HIST SAME")
+
+  # place legend where histogram density is lowest
+  x1,y1,x2,y2 = find_free_legend_position(h_data_zoom)
+
+  leg_zoom = ROOT.TLegend(x1,y1,x2,y2)
+  leg_zoom.SetFillStyle(0)
+  leg_zoom.SetLineColor(0)
+  leg_zoom.SetBorderSize(0)    # remove border
+  leg_zoom.SetTextSize(0.028)
+  leg_zoom.SetMargin(0.20)
+  leg_zoom.AddEntry(h_data_zoom,"Simulation","ep")
+  leg_zoom.AddEntry(h_final_zoom,"Parametric Model","L")
+  leg_zoom.Draw()
+
+  # also draw component PDFs (if present)
+  for k in pdfs:
+      hists[k].GetXaxis().SetRangeUser(zoom_low, zoom_high)
+      hists[k].Draw("HIST SAME")
+      leg_zoom.AddEntry(hists[k],k,"L")
+
+  lat_zoom = ROOT.TLatex()
+  lat_zoom.SetNDC()
+  lat_zoom.SetTextFont(42)
+  lat_zoom.SetTextSize(0.025)
+  lat_zoom.DrawLatex(
+      0.60, 0.92,
+      "( %s , %s , %s )"%(ssf.name,_proc,_cat)
+  )
+
+  chi = ROOT.TLatex()
+  chi.SetNDC()
+  chi.SetTextFont(42)
+  chi.SetTextSize(0.028)
+  chi.SetTextAlign(13)   # left / top
+
+  chi.DrawLatex(0.18, 0.88, "#chi^{2}/n_{dof} = %.3f" % ratio)
+  chi.DrawLatex(0.18, 0.84, "#chi^{2} = %.3f ,  n_{dof} = %d" % (chi2, ndof))
+  chi.DrawLatex(0.18, 0.80, "p-value = %.3e" % pvalue)
+
+  canv_zoom.Update()
+  canv_zoom.SaveAs("%s/%sshape_pdf_components_%s_%s_zoom10GeV.png"%(_outdir,_extension,_proc,_cat))
+  canv_zoom.SaveAs("%s/%sshape_pdf_components_%s_%s_zoom10GeV.pdf"%(_outdir,_extension,_proc,_cat))
+
+
 
 def plotInterpolation(_finalModel,
                       _outdir='./',

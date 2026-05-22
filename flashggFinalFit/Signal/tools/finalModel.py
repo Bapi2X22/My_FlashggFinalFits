@@ -148,7 +148,7 @@ class FinalModel:
   # Functions to get XS, BR and EA splines for given proc/decay from map
   def buildXSBRSplines(self):
     # mh = np.linspace(120.,130.,101)
-    mh = np.linspace(50.0,70.0,101)
+    mh = np.linspace(10.0,70.0,301)
     # XS
     print("Debug: Building XS spline for proc %s"%self.proc)
     fp = self.xsbrMap[self.proc]['factor'] if 'factor' in self.xsbrMap[self.proc] else 1.

@@ -134,6 +134,8 @@ if cats == 'auto':
 data = pandas.DataFrame()
 if opt.doSystematics: sdata = pandas.DataFrame()
 
+print("cats: ", cats)
+
 # Loop over categories: fill dataframe
 for cat in cats:
   print( " --> Extracting events from category: %s"%cat)
@@ -144,6 +146,7 @@ for cat in cats:
   print("    * tree: %s"%treeName)
   # Extract tree from uproot
   t = f[treeName]
+  print("num Entries: ", t.num_entries)
   if t.num_entries == 0: continue
   
   # Convert tree to pandas dataframe
@@ -273,11 +276,46 @@ for stxsId in data[stxsVar].unique():
     dName = "%s_%s_%s_%s"%(opt.productionMode,opt.inputMass,sqrts__,cat)
     d = ROOT.RooDataSet(dName,dName,aset,'weight') 
 
+    subdf = df[mask][varNames]
+
+    print("Category:", cat)
+    print("Number of events:", len(subdf))
+    print("Number of variables:", len(varNames))
+    print("DataFrame dtypes:\n", subdf.dtypes)
+
+    for v in varNames:
+      val = subdf[v].iloc[0]
+      if hasattr(val, "__len__") and not isinstance(val, (str, bytes)):
+          print(f"[BAD VAR] {v}: type={type(val)}, len={len(val)}")
+
+
+    # --- FIND BAD VARIABLES ---
+    bad_vars = []
+    for v in varNames:
+        val = subdf[v].iloc[0]
+        if hasattr(val, "__len__") and not isinstance(val, (str, bytes)):
+            print(f"[BAD VAR] {v}: type={type(val)}, len={len(val)}")
+            bad_vars.append(v)
+
+    # --- DROP THEM HERE ---
+    if bad_vars:
+        print("Dropping non-scalar variables:", bad_vars)
+        subdf = subdf.drop(columns=bad_vars)
+        varNames = [v for v in varNames if v not in bad_vars]
+
+    # --- NOW SAFE ---
+    for row in subdf.to_numpy():
+        for i, val in enumerate(row):
+            aset[i].setVal(val)
+        d.add(aset, aset.getRealValue("weight"))
+
+
+
     # Loop over events in dataframe and add entry
-    for row in df[mask][varNames].to_numpy():
-      for i, val in enumerate(row):
-        aset[i].setVal(val)
-      d.add(aset,aset.getRealValue("weight"))
+    # for row in df[mask][varNames].to_numpy():
+    #   for i, val in enumerate(row):
+    #     aset[i].setVal(val)
+    #   d.add(aset,aset.getRealValue("weight"))
 
     # Add to workspace
     getattr(ws,'import')(d)

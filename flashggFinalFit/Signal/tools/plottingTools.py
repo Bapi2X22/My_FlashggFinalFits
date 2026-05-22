@@ -248,6 +248,7 @@ def plotFTest(ssfs,_opt=1,_outdir='./',_extension='',_proc='',_cat='',_mass='125
   # Extract data histogram
   hists['data'] = ssf.xvar.createHistogram("h_data%s"%_extension,ROOT.RooFit.Binning(ssf.nBins))
   ssf.DataHists[_mass].fillHistogram(hists['data'],ROOT.RooArgList(ssf.xvar))
+  # hists['data'].Scale(float(ssf.nBins)/1600)
   hists['data'].Scale(float(ssf.nBins)/1600)
   hists['data'].SetMarkerStyle(20)
   hists['data'].SetMarkerColor(1)
@@ -645,9 +646,36 @@ def plotPdfComponents(ssf, MH, MHLow, MHHigh, _outdir='./',_extension='',_proc='
       print(
           f"{ibin:4d}  {xcenter:8.3f}   {content:10.6f}   ± {error:10.6f}"
       )
+  raw_bins = []
+  raw_x = []
+  raw_content = []
+  raw_error = []
+
+  for ibin in range(1, hists['data'].GetNbinsX() + 1):
+      content = hists['data'].GetBinContent(ibin)
+      error   = hists['data'].GetBinError(ibin)
+
+      if content <= 0:
+          continue
+
+      raw_bins.append(ibin)
+      raw_x.append(hists['data'].GetXaxis().GetBinCenter(ibin))
+      raw_content.append(content)
+      raw_error.append(error)
+
+  raw_data = {
+      "bin": np.array(raw_bins, dtype=int),
+      "x": np.array(raw_x, dtype=float),
+      "content": np.array(raw_content, dtype=float),
+      "error": np.array(raw_error, dtype=float),
+  }
+
+  np.save("chi2_errors/data_hist_raw.npy", raw_data)
+
 
 
   hists['data'].Scale(float(ssf.nBins)/1600)
+
 
   print("\n=== Data histogram bin contents and errors ===")
   print("bin  x_center   content        error")
@@ -665,6 +693,33 @@ def plotPdfComponents(ssf, MH, MHLow, MHHigh, _outdir='./',_extension='',_proc='
       print(
           f"{ibin:4d}  {xcenter:8.3f}   {content:10.6f}   ± {error:10.6f}"
       )
+
+
+  scaled_bins = []
+  scaled_x = []
+  scaled_content = []
+  scaled_error = []
+
+  for ibin in range(1, hists['data'].GetNbinsX() + 1):
+      content = hists['data'].GetBinContent(ibin)
+      error   = hists['data'].GetBinError(ibin)
+
+      if content <= 0:
+          continue
+
+      scaled_bins.append(ibin)
+      scaled_x.append(hists['data'].GetXaxis().GetBinCenter(ibin))
+      scaled_content.append(content)
+      scaled_error.append(error)
+
+  scaled_data = {
+      "bin": np.array(scaled_bins, dtype=int),
+      "x": np.array(scaled_x, dtype=float),
+      "content": np.array(scaled_content, dtype=float),
+      "error": np.array(scaled_error, dtype=float),
+  }
+
+  np.save("chi2_errors/data_hist_scaled.npy", scaled_data)
 
 
   hists['data'].SetMarkerStyle(20)
@@ -1067,6 +1122,9 @@ def plotSplines(_finalModel,_outdir="./",_nominalMass='125',splinesToPlot=['xs',
 # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 # Function for plotting final signal model: neat
 def plotSignalModel(_hists,_opt,_outdir=".",offset=0.02):
+
+  extraDir = "/eos/user/b/bbapi/www/Signal_Modelling/Run3_2024_without_syst/"
+
   colorMap = {'2016':38,'2017':30,'2018':46,'2022preEE':38,'2022postEE':30}
   canv = ROOT.TCanvas("c","c",650,600)
   canv.SetBottomMargin(0.12)
@@ -1077,7 +1135,8 @@ def plotSignalModel(_hists,_opt,_outdir=".",offset=0.02):
   h_axes.Reset()
   h_axes.SetMaximum(_hists['data'].GetMaximum()*1.2)
   h_axes.SetMinimum(0.)
-  h_axes.GetXaxis().SetRangeUser(105,140)
+  # h_axes.GetXaxis().SetRangeUser(105,140)
+  h_axes.GetXaxis().SetRangeUser(10,70)
   h_axes.SetTitle("")
   h_axes.GetXaxis().SetTitle("%s (%s)"%(_opt.xvar.split(":")[1],_opt.xvar.split(":")[2]))
   h_axes.GetXaxis().SetTitleSize(0.05)
@@ -1092,9 +1151,27 @@ def plotSignalModel(_hists,_opt,_outdir=".",offset=0.02):
   h_effSigma = _hists['pdf'].Clone()
   h_effSigma.GetXaxis().SetRangeUser(effSigma_low,effSigma_high)
 
+  maxBin = _hists['pdf'].GetMaximumBin()
+  x_peak  = _hists['pdf'].GetBinCenter(maxBin)
+
+  x_min = h_axes.GetXaxis().GetXmin()
+  x_max = h_axes.GetXaxis().GetXmax()
+
+  # Fractional position of peak in visible range (0 = left, 1 = right)
+  x_frac = (x_peak - x_min) / (x_max - x_min)
+
+  text_x_left  = 0.15 + offset
+  text_x_right = 0.55 + offset
+
+  if x_frac < 0.5:
+      text_x = text_x_right
+  else:
+      text_x = text_x_left
+
   # Legend
   if len(_opt.years.split(","))>1:
-    leg0 = ROOT.TLegend(0.15+offset,0.6,0.5+offset,0.82)
+    # leg0 = ROOT.TLegend(0.15+offset,0.6,0.5+offset,0.82)
+    leg0 = ROOT.TLegend(text_x, 0.6, text_x + 0.35, 0.82)
     leg0.SetFillStyle(0)
     leg0.SetLineColor(0)
     leg0.SetTextSize(0.03)
@@ -1102,14 +1179,16 @@ def plotSignalModel(_hists,_opt,_outdir=".",offset=0.02):
     leg0.AddEntry(_hists['pdf'],"#splitline{Parametric}{model}","l")
     leg0.Draw("Same")
 
-    leg1 = ROOT.TLegend(0.17+offset,0.45,0.4+offset,0.61)
+    # leg1 = ROOT.TLegend(0.17+offset,0.45,0.4+offset,0.61)
+    leg1 = ROOT.TLegend(text_x + 0.02, 0.45, text_x + 0.32, 0.61)
     leg1.SetFillStyle(0)
     leg1.SetLineColor(0)
     leg1.SetTextSize(0.03)
     for year in _opt.years.split(","): leg1.AddEntry(_hists['pdf_%s'%year],"%s: #scale[0.8]{#sigma_{eff} = %1.2f GeV}"%(year,getEffSigma(_hists['pdf_%s'%year])),"l")
     leg1.Draw("Same")
 
-    leg2 = ROOT.TLegend(0.15+offset,0.3,0.5+offset,0.45)
+    # leg2 = ROOT.TLegend(0.15+offset,0.3,0.5+offset,0.45)
+    leg2 = ROOT.TLegend(text_x, 0.3, text_x + 0.35, 0.45)
     leg2.SetFillStyle(0)
     leg2.SetLineColor(0)
     leg2.SetTextSize(0.03)
@@ -1117,7 +1196,8 @@ def plotSignalModel(_hists,_opt,_outdir=".",offset=0.02):
     leg2.Draw("Same")
   else:
     year = _opt.years
-    leg = ROOT.TLegend(0.15+offset,0.4,0.5+offset,0.82)
+    # leg = ROOT.TLegend(0.15+offset,0.4,0.5+offset,0.82)
+    leg = ROOT.TLegend(text_x, 0.4, text_x + 0.35, 0.82)
     leg.SetFillStyle(0)
     leg.SetLineColor(0)
     leg.SetTextSize(0.03)
@@ -1152,7 +1232,13 @@ def plotSignalModel(_hists,_opt,_outdir=".",offset=0.02):
     fwhmText.SetTextAlign(11)
     fwhmText.SetNDC()
     fwhmText.SetTextSize(0.03)
-    fwhmText.DrawLatex(0.17+offset,0.25,"FWHM = %1.2f GeV"%(fwhm_high-fwhm_low))
+    # fwhmText.DrawLatex(0.17+offset,0.25,"FWHM = %1.2f GeV"%(fwhm_high-fwhm_low))
+    fwhmText.DrawLatex(
+      text_x + 0.02,
+      0.25,
+      "FWHM = %1.2f GeV" % (fwhm_high - fwhm_low)
+  )
+
 
   # Set style pdf
   _hists['pdf'].SetLineColor(4)
@@ -1170,6 +1256,10 @@ def plotSignalModel(_hists,_opt,_outdir=".",offset=0.02):
   _hists['data'].SetLineColor(1)
   _hists['data'].SetLineWidth(2)
   _hists['data'].Draw("Same PE")
+
+  print("PDF integral  =", _hists['pdf'].Integral())
+  print("Data integral =", _hists['data'].Integral())
+
   
   # Add TLatex to plot
   lat0 = ROOT.TLatex()
@@ -1179,7 +1269,7 @@ def plotSignalModel(_hists,_opt,_outdir=".",offset=0.02):
   lat0.SetTextSize(0.045)
   lat0.DrawLatex(0.15,0.92,"#bf{CMS} #it{%s}"%_opt.label)
   lat0.DrawLatex(0.77,0.92,"%s TeV"%(sqrts__.split("TeV")[0]))
-  lat0.DrawLatex(0.16+offset,0.83,"H #rightarrow #gamma#gamma")
+  lat0.DrawLatex(0.16+offset,0.83,"H #rightarrow aa #rightarrow bb#gamma#gamma")
 
   # Load translations
   translateCats = {} if _opt.translateCats is None else LoadTranslations(_opt.translateCats)
@@ -1202,8 +1292,8 @@ def plotSignalModel(_hists,_opt,_outdir=".",offset=0.02):
   elif len(_opt.cats.split(","))>1: procStr, procExt = "Multiple categories", "multipleCats"
   else: catStr, catExt = Translate(_opt.cats,translateCats), _opt.cats
  
-  lat1.DrawLatex(0.85,0.86,"%s"%catStr)
-  lat1.DrawLatex(0.83,0.8,"%s %s"%(procStr,yearStr))
+  lat1.DrawLatex(0.85,0.87,"%s"%catStr)
+  lat1.DrawLatex(0.85,0.83,"%s %s"%(procStr,yearStr))
 
   canv.Update()
 
@@ -1217,3 +1307,87 @@ def plotSignalModel(_hists,_opt,_outdir=".",offset=0.02):
   # Save canvas
   canv.SaveAs("%s/smodel_%s%s%s.pdf"%(_outdir,catExt,procExt,yearExt))
   canv.SaveAs("%s/smodel_%s%s%s.png"%(_outdir,catExt,procExt,yearExt))
+  canv.SaveAs("%s/smodel_%s%s%s.pdf"%(extraDir,catExt,procExt,yearExt))
+  canv.SaveAs("%s/smodel_%s%s%s.png"%(extraDir,catExt,procExt,yearExt))
+
+  # Find x-value of maximum (use pdf for stability)
+  maxBin = _hists['pdf'].GetMaximumBin()
+  x_peak  = _hists['pdf'].GetBinCenter(maxBin)
+
+  x_low  = x_peak - 10.0
+  x_high = x_peak + 10.0
+
+
+  # ============================
+  # Zoomed canvas (±10 GeV)
+  # ============================
+  canv1 = ROOT.TCanvas("c_zoom", "c_zoom", 650, 600)
+  canv1.SetBottomMargin(0.12)
+  canv1.SetLeftMargin(0.15)
+  canv1.SetTickx()
+  canv1.SetTicky()
+
+  # Axes
+  h_axes_zoom = h_axes.Clone("h_axes_zoom")
+  h_axes_zoom.GetXaxis().SetRangeUser(x_low, x_high)
+  h_axes_zoom.Draw()
+
+  # --- effSigma band ---
+  h_effSigma.Draw("Same Hist F")
+  vline_effSigma_low.Draw("Same")
+  vline_effSigma_high.Draw("Same")
+
+  # --- FWHM (if enabled) ---
+  if _opt.doFWHM:
+      fwhmArrow.Draw("Same <>")
+      fwhmText.Draw()
+
+  # --- PDFs ---
+  _hists['pdf'].Draw("Same Hist C")
+  if len(_opt.years.split(",")) > 1:
+      for year in _opt.years.split(","):
+          _hists['pdf_%s'%year].Draw("Same Hist C")
+
+  # --- Data ---
+  _hists['data'].Draw("Same PE")
+
+  # --- Legends ---
+  if len(_opt.years.split(",")) > 1:
+      leg0.Draw("Same")
+      leg1.Draw("Same")
+      leg2.Draw("Same")
+  else:
+      leg.Draw("Same")
+
+  # --- CMS text ---
+  lat0.DrawLatex(0.15,0.92,"#bf{CMS} #it{%s}"%_opt.label)
+  lat0.DrawLatex(0.77,0.92,"%s TeV"%(sqrts__.split("TeV")[0]))
+  lat0.DrawLatex(0.16+offset,0.83,"H #rightarrow aa #rightarrow bb#gamma#gamma")
+
+  lat1.DrawLatex(0.85,0.87,"%s"%catStr)
+  lat1.DrawLatex(0.83,0.83,"%s %s"%(procStr,yearStr))
+
+  # --- FWHM (same value, redrawn) ---
+  # Extract FWHM and set style
+  if _opt.doFWHM:
+    fwhm_low = _hists['pdf'].GetBinCenter(_hists['pdf'].FindFirstBinAbove(0.5*_hists['pdf'].GetMaximum()))
+    fwhm_high = _hists['pdf'].GetBinCenter(_hists['pdf'].FindLastBinAbove(0.5*_hists['pdf'].GetMaximum()))
+    fwhmArrow = ROOT.TArrow(fwhm_low,0.5*_hists['pdf'].GetMaximum(),fwhm_high,0.5*_hists['pdf'].GetMaximum(),0.02,"<>")
+    fwhmArrow.SetLineWidth(2)
+    fwhmArrow.Draw("Same <>")
+    fwhmText = ROOT.TLatex()
+    fwhmText.SetTextFont(42)
+    fwhmText.SetTextAlign(11)
+    fwhmText.SetNDC()
+    fwhmText.SetTextSize(0.03)
+    fwhmText.DrawLatex(0.17+offset,0.25,"FWHM = %1.2f GeV"%(fwhm_high-fwhm_low))
+
+  canv1.Update()
+
+  # Save zoomed canvas
+  canv1.SaveAs("%s/smodel_%s%s%s_zoomPeak.pdf"%(_outdir,catExt,procExt,yearExt))
+  canv1.SaveAs("%s/smodel_%s%s%s_zoomPeak.png"%(_outdir,catExt,procExt,yearExt))
+
+  canv1.SaveAs("%s/smodel_%s%s%s_zoomPeak.pdf" % (extraDir, catExt, procExt, yearExt))
+  canv1.SaveAs("%s/smodel_%s%s%s_zoomPeak.png" % (extraDir, catExt, procExt, yearExt))
+

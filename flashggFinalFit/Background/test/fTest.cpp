@@ -52,11 +52,14 @@ using namespace boost;
 
 namespace po = program_options;
 
-bool BLIND = true;
+// bool BLIND = true;
+bool BLIND = false;
 bool runFtestCheckWithToys=false;
-int mgg_low =100;
-int mgg_high =180;
-int nBinsForMass = 4*(mgg_high-mgg_low);
+// int mgg_low =100;
+// int mgg_high =180;
+int mgg_low =12;
+int mgg_high =78;
+int nBinsForMass = 2*(mgg_high-mgg_low);
 
 RooRealVar *intLumi_ = new RooRealVar("IntLumi","hacked int lumi", 1000.);
 
@@ -346,9 +349,13 @@ void plot(RooRealVar *mass, RooAbsPdf *pdf, RooDataSet *data, string name,vector
 void plot(RooRealVar *mass, RooMultiPdf *pdfs, RooCategory *catIndex, RooDataSet *data, string name, vector<string> flashggCats_, int cat, int bestFitPdf=-1){
   
   int color[7] = {kBlue,kRed,kMagenta,kGreen+1,kOrange+7,kAzure+10,kBlack};
-  TLegend *leg = new TLegend(0.5,0.55,0.92,0.88);
-  leg->SetFillColor(0);
-  leg->SetLineColor(1);
+  // TLegend *leg = new TLegend(0.5,0.55,0.92,0.88);
+  // leg->SetFillColor(0);
+  // leg->SetLineColor(1);
+  TLegend *leg = new TLegend(0.5,0.20,0.92,0.45);
+
+  leg->SetFillStyle(0);   // transparent background
+  leg->SetBorderSize(0);  // no border
   RooPlot *plot = mass->frame();
 
   mass->setRange("unblindReg_1",mgg_low,115);
@@ -609,12 +616,14 @@ int main(int argc, char* argv[]){
   string outDir;
   string outfilename;
   bool is2011=false;
-  bool verbose=false;
+  bool verbose=true;
   bool saveMultiPdf=false;
   int isFlashgg_ =1;
   string flashggCatsStr_;
   vector<string> flashggCats_;
  bool isData_ =0;
+
+ std::cout << "===== DEBUG START =====" << std::endl;
 
   po::options_description desc("Allowed options");
   desc.add_options()
@@ -709,6 +718,12 @@ int main(int argc, char* argv[]){
 		outputws->import(*intL);
 		outputws->import(*sqrts);
 		std::cout << "[INFO] got intL and sqrts " << intL << ", " << sqrts << std::endl;
+
+    if (intL) std::cout << "intL = " << intL->getVal() << std::endl;
+    else std::cout << "intL is NULL" << std::endl;
+
+    if (sqrts) std::cout << "sqrts = " << sqrts->getVal() << std::endl;
+    else std::cout << "sqrts is NULL" << std::endl;
 	}
 
 	vector<string> functionClasses;
@@ -749,6 +764,21 @@ int main(int argc, char* argv[]){
 	//if (isFlashgg_) ext = "13TeV";
         //FIXME trying to remove duplicated names for 2016+2017 combination
 	//if (isFlashgg_) ext = Form("13TeV_%d",year_);
+
+  std::cout << "===== DEBUG SUMMARY =====" << std::endl;
+
+  std::cout << "isData_ = " << isData_ << std::endl;
+  std::cout << "startingCategory = " << startingCategory << std::endl;
+  std::cout << "ncats = " << ncats << std::endl;
+
+  std::cout << "flashggCats size = " << flashggCats_.size() << std::endl;
+
+  for (size_t i = 0; i < flashggCats_.size(); i++) {
+      std::cout << "flashggCats[" << i << "] = " << flashggCats_[i] << std::endl;
+  }
+
+  std::cout << "===== END SUMMARY =====" << std::endl;
+
 	for (int cat=startingCategory; cat<ncats; cat++){
 
 		map<string,int> choices;
@@ -764,7 +794,8 @@ int main(int argc, char* argv[]){
 		RooDataSet *dataFull;
 		RooDataSet *dataFull0;
 		if (isData_) {
-    dataFull = (RooDataSet*)inWS->data(Form("Data_13TeV_%s",catname.c_str()));
+    // dataFull = (RooDataSet*)inWS->data(Form("Data_13TeV_%s",catname.c_str()));
+    dataFull = (RooDataSet*)inWS->data(catname.c_str());
     /*dataFull= (RooDataSet*) dataFull0->emptyClone();
     for (int i =0 ; i < dataFull0->numEntries() ; i++){
     double m = dataFull0->get(i)->getRealValue("CMS_hgg_mass");
@@ -786,23 +817,161 @@ int main(int argc, char* argv[]){
 
 		mass->setBins(nBinsForMass);
 		RooDataSet *data;
+
 		//	RooDataHist thisdataBinned(Form("roohist_data_mass_cat%d",cat),"data",*mass,*dataFull);
 		//	RooDataSet *data = (RooDataSet*)&thisdataBinned;
 		string thisdataBinned_name;
 
+    std::cout << "===== BEFORE RooDataHist =====" << std::endl;
+
 		if ( isFlashgg_){
 			thisdataBinned_name =Form("roohist_data_mass_%s",flashggCats_[cat].c_str());
+      std::cout << ">>> Inside isFlashgg branch, cat = " << cat << std::endl;
 			//	RooDataHist thisdataBinned(Form("roohist_data_mass_cat%d",cat),"data",*mass,*dataFull);
 			//	data = (RooDataSet*)&thisdataBinned;
 			//		std::cout << "debug " << thisdataBinned.GetName() << std::endl;
 
 			//RooDataSet *data = (RooDataSet*)dataFull;
 		} else {
+      std::cout << ">>> Inside non-flashgg branch, cat = " << cat << std::endl;
 			thisdataBinned_name= Form("roohist_data_mass_cat%d",cat);
 			//RooDataSet *data = (RooDataSet*)dataFull;
 		}
-		RooDataHist thisdataBinned(thisdataBinned_name.c_str(),"data",*mass,*dataFull);
-		data = (RooDataSet*)&thisdataBinned;
+
+    std::cout << "===== DEBUG RooDataHist INPUT =====" << std::endl;
+
+    std::cout << "Name = " << thisdataBinned_name << std::endl;
+
+    // mass
+    if (mass) {
+        std::cout << "Mass OK" << std::endl;
+        mass->Print("v");
+    } else {
+        std::cout << "ERROR: mass is NULL" << std::endl;
+    }
+
+    // dataFull
+    if (dataFull) {
+        std::cout << "Entries = " << dataFull->numEntries() << std::endl;
+        dataFull->Print("v");
+    } else {
+        std::cout << "ERROR: dataFull is NULL" << std::endl;
+    }
+
+    std::cout << "===== END DEBUG =====" << std::endl;
+
+		// RooDataHist thisdataBinned(thisdataBinned_name.c_str(),"data",*mass,*dataFull);
+		// data = (RooDataSet*)&thisdataBinned;
+
+// -----------------------------------------------Old script---------------------------------------------------------------
+    // double binWidth = (mgg_high - mgg_low) / nBinsForMass;
+    // double new_low  = mgg_low  + binWidth;
+    // double new_high = mgg_high - binWidth;
+    // double luminosity = 1;
+    // double Xsec = 4.634;
+    // double scale = luminosity * Xsec;
+    // RooDataSet* dataReduced = (RooDataSet*) dataFull->reduce(
+    //     Form("CMS_hgg_mass > %f && CMS_hgg_mass < %f", new_low, new_high)
+    // );
+
+    // // RooDataSet* dataScaled = new RooDataSet(
+    // //     "dataScaled",
+    // //     "dataScaled",
+    // //     dataReduced,
+    // //     *dataReduced->get(),
+    // //     0,
+    // //     "weight"
+    // // );
+
+    // // RooRealVar* wsp = (RooRealVar*)dataReduced->get()->find("weight");
+
+    // // RooFormulaVar w_scaled("w_scaled","@0 * @1",RooArgList(*wsp, RooConst(scale)));
+
+    // // RooDataSet* dataScaled = new RooDataSet(
+    // //     "dataScaled","dataScaled",
+    // //     *dataReduced->get(),
+    // //     WeightVar(w_scaled)
+    // // );
+
+    // RooRealVar* wsp = (RooRealVar*) dataReduced->get()->find("weight");
+
+    // RooDataSet* dataScaled = new RooDataSet(
+    //     "dataScaled",
+    //     "dataScaled",
+    //     *dataReduced->get(),
+    //     WeightVar(*wsp)
+    // );
+
+    // for (int i = 0; i < dataReduced->numEntries(); i++) {
+    //     const RooArgSet* row = dataReduced->get(i);
+
+    //     double w = dataReduced->weight();   // original weight
+    //     double w_new = w * scale;
+
+    //     dataScaled->add(*row, w_new);
+    // }
+
+    // RooDataHist thisdataBinned("thisdataBinned","data",*mass,*dataScaled);
+    // data = (RooDataSet*)&thisdataBinned;
+
+    // -----------------------------------------------Old script---------------------------------------------------------------
+
+    //------------------------------------------------ New version-------------------------------------------------------------
+
+    // double binWidth = (mgg_high - mgg_low) / nBinsForMass;
+
+    // double new_low  = mgg_low  + binWidth;
+    // double new_high = mgg_high - binWidth;
+
+    // // ---------------------------------------------------------
+    // // Reduce dataset only in mass range
+    // // ---------------------------------------------------------
+
+    // RooDataSet* dataReduced = (RooDataSet*) dataFull->reduce(
+    //     Form(
+    //         "CMS_hgg_mass > %f && CMS_hgg_mass < %f",
+    //         new_low,
+    //         new_high
+    //     )
+    // );
+
+    // // ---------------------------------------------------------
+    // // Convert directly to RooDataHist
+    // // preserving original HiggsDNA weights
+    // // ---------------------------------------------------------
+
+    // RooDataHist thisdataBinned(
+    //     "thisdataBinned",
+    //     "data",
+    //     *mass,
+    //     *dataReduced
+    // );
+
+    // data = (RooDataSet*)&thisdataBinned;
+
+
+
+
+
+    // First snippet fixed
+    double binWidth = (mgg_high - mgg_low) / nBinsForMass;
+    double new_low  = mgg_low  + binWidth;
+    double new_high = mgg_high - binWidth;
+
+    RooDataSet* dataReduced = (RooDataSet*) dataFull->reduce(
+        Form("CMS_hgg_mass > %f && CMS_hgg_mass < %f", new_low, new_high)
+    );
+
+    RooDataHist* thisdataBinned = new RooDataHist(   // <-- heap allocation
+        "thisdataBinned",
+        "data",
+        *mass,
+        *dataReduced
+    );
+
+    data = (RooDataSet*) thisdataBinned;   // pointer remains valid
+
+  //-----------------------------------------------------------------------------------------------------------------------------------
 
 		RooArgList storedPdfs("store");
 

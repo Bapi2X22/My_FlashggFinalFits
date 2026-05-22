@@ -23,6 +23,7 @@ def leave():
 def get_options():
   parser = OptionParser()
   parser.add_option("--xvar", dest='xvar', default='CMS_hgg_mass', help="Observable")
+  parser.add_option("--massPoint", dest='massPoint', default='15', help="Mass point")
   parser.add_option("--cat", dest='cat', default='', help="RECO category")
   parser.add_option("--procs", dest='procs', default='', help="Signal processes")
   parser.add_option("--ext", dest='ext', default='', help="Extension")
@@ -39,7 +40,7 @@ def get_options():
 (opt,args) = get_options()
 
 # RooRealVar to fill histograms
-mgg = ROOT.RooRealVar(opt.xvar,opt.xvar,125)
+mgg = ROOT.RooRealVar(opt.xvar,opt.xvar,int(opt.massPoint))
 
 # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 # Function to extact histograms from WS
@@ -47,8 +48,8 @@ def getHistograms( _ws, _nominalDataName, _sname ):
   _hists = {}
   # Define histograms
   for htype in ['nominal','up','down']:
-    if htype == 'nominal': _hists[htype] = ROOT.TH1F(htype,htype,opt.nBins,100,180)
-    else: _hists[htype] = ROOT.TH1F("%s_%s"%(_sname,htype),"%s_%s"%(_sname,htype),opt.nBins,100,180)
+    if htype == 'nominal': _hists[htype] = ROOT.TH1F(htype,htype,opt.nBins,10,70)
+    else: _hists[htype] = ROOT.TH1F("%s_%s"%(_sname,htype),"%s_%s"%(_sname,htype),opt.nBins,10,70)
   # Extract nominal RooDataSet and syst RooDataHists
   rds_nominal = _ws.data(_nominalDataName)
   rdh_up = _ws.data("%s_%sUp01sigma"%(_nominalDataName,_sname))
@@ -115,8 +116,8 @@ data = pd.DataFrame( columns=columns_data )
 # Loop over processes and add row to dataframe
 for _proc in opt.procs.split(","):
   # Glob M125 filename
-  _WSFileName = glob.glob("%s/output*M125*%s.root"%(opt.inputWSDir,_proc))[0]
-  _nominalDataName = "%s_125_%s_%s"%(procToData(_proc.split("_")[0]),sqrts__,opt.cat)
+  _WSFileName = glob.glob("%s/output*M%s*%s.root"%(opt.inputWSDir,opt.massPoint,_proc))[0]
+  _nominalDataName = "%s_%s_%s_%s"%(procToData(_proc.split("_")[0]),opt.massPoint,sqrts__,opt.cat)
   data = pd.concat([data,pd.DataFrame([{'proc':_proc,'cat':opt.cat,'inputWSFile':_WSFileName,'nominalDataName':_nominalDataName}])], ignore_index=True, sort=False)
 
 # Loop over rows in dataFrame and open ws

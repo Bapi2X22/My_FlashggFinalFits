@@ -112,6 +112,7 @@ for cat,f in inputFiles.items():
 
     # Prune
     nval = norm.getVal()
+    print("nval: ", nval)
     if nval < opt.threshold*catNorm: continue # Prune processes which contribute less that threshold of signal mod
 
     # Make empty copy of dataset
@@ -124,15 +125,31 @@ for cat,f in inputFiles.items():
     # Fill dataset with correct normalisation + reweight if using cat weights
     for i in range(d.numEntries()):
       p = d.get(i)
+      print("weight: ", d.weight())
       rw, rwe = d.weight()*nf*wcat, d.weightError()*nf*wcat
       d_rwgt.add(p,rw,rwe)
     # Add dataset to container
     data_rwgt[_id] = d_rwgt
+    # print("\n=== Reweighted datasets ===")
+    # for _id, dset in data_rwgt.items():
+    #     print(f"{_id:40s}  entries = {dset.numEntries():6d}   sumW = {dset.sumEntries():.6f}")
+    #     for _id, dset in data_rwgt.items():
+    #       print(f"\n--- {_id} ---")
+    #       for i in range(9000, min(10000, dset.numEntries())):
+    #           p = dset.get(i)
+    #           x = p.getRealValue(xvar.GetName())
+    #           w = dset.weight()
+    #           we = dset.weightError()
+    #           print(f"  i={i:2d}  x={x:8.3f}   w={w:.6e}   we={we:.6e}")
+
+
 
     # Extract pdf and create histogram
     pdf = w.pdf("extend%s_%sThisLumi"%(outputWSObjectTitle__,_id)) 
     hpdfs[_id] = pdf.createHistogram("h_pdf_%s"%_id,xvar,ROOT.RooFit.Binning(opt.pdf_nBins))
-    hpdfs[_id].Scale(wcat*float(opt.nBins)/320) # FIXME: hardcoded 320
+
+    hpdfs[_id].Scale(wcat*(60/opt.nBins)) # FIXME: hardcoded 320
+
 
   # Fill total histograms: data, per-year pdfs and pdfs
   for _id,d in data_rwgt.items(): d.fillHistogram(hists['data'],alist)

@@ -112,7 +112,7 @@ for pidx, proc in enumerate(procsToFTest):
     min_reduced_chi2, nGauss_opt = 999, 1
     for nGauss in range(1,opt.nGaussMax+1):
       k = "nGauss_%g"%nGauss
-      ssf = SimultaneousFit("fTest_RV_%g"%nGauss,proc,opt.cat,datasets_RV,xvar.Clone(),MH,opt.MHLow,opt.MHHigh,opt.mass,opt.nBins,opt.errorType,0,opt.minimizerMethod,opt.minimizerTolerance,verbose=True)
+      ssf = SimultaneousFit("fTest_RV_%g"%nGauss,proc,opt.cat,datasets_RV,xvar.Clone(),MH,opt.MHLow,opt.MHHigh,opt.MHNominal, opt.mass,opt.nBins,opt.errorType,0,opt.minimizerMethod,opt.minimizerTolerance,verbose=True)
       ssf.buildNGaussians(nGauss)
       ssf.runFit()
       ssf.buildSplines()
@@ -145,7 +145,7 @@ for pidx, proc in enumerate(procsToFTest):
     min_reduced_chi2, nGauss_opt = 999, 1
     for nGauss in range(1,opt.nGaussMax+1):
       k = "nGauss_%g"%nGauss
-      ssf = SimultaneousFit("fTest_WV_%g"%nGauss,proc,opt.cat,datasets_WV,xvar.Clone(),MH,opt.MHLow,opt.MHHigh,opt.mass,opt.nBins,opt.errorType,0,opt.minimizerMethod,opt.minimizerTolerance,verbose=False)
+      ssf = SimultaneousFit("fTest_WV_%g"%nGauss,proc,opt.cat,datasets_WV,xvar.Clone(),MH,opt.MHLow,opt.MHHigh, opt.MHNominal, opt.mass,opt.nBins,opt.errorType,0,opt.minimizerMethod,opt.minimizerTolerance,verbose=False)
       ssf.buildNGaussians(nGauss)
       ssf.runFit()
       ssf.buildSplines()

@@ -27,7 +27,24 @@ XSBRMap['tutorial'] = od()
 XSBRMap['tutorial']['decay'] = {'mode':'hgg'}
 XSBRMap['tutorial']['GG2H'] = {'mode':'constant', 'factor':51.96}
 XSBRMap['tutorial']['VBF'] = {'mode':'constant', 'factor':4.067}
-XSBRMap['tutorial']['WHM40Y2018'] = {'mode':'constant', 'factor':1.373}
+# XSBRMap['tutorial']['WHM40Y2018'] = {'mode':'constant', 'factor':1.373}
+XSBRMap['tutorial']['WHM15Y2024'] = {'mode':'constant', 'factor':1.373}
+XSBRMap['tutorial']['WHM20Y2024'] = {'mode':'constant', 'factor':1.373}
+XSBRMap['tutorial']['WHM30Y2024'] = {'mode':'constant', 'factor':1.373}
+XSBRMap['tutorial']['WHM45Y2024'] = {'mode':'constant', 'factor':1.373}
+XSBRMap['tutorial']['WHM60Y2024'] = {'mode':'constant', 'factor':1.373}
+
+years = ["2016", "2017", "2018"]
+mass_points = [20, 25, 30, 35, 40, 45, 50, 55, 60]
+
+for year in years:
+    for m in mass_points:
+        key = f"WHM{m}Y{year}"
+        XSBRMap['tutorial'][key] = {
+            'mode': 'constant',
+            'factor': 1.373
+        }
+
 
 # STXS analysis
 XSBRMap['STXS'] = od()

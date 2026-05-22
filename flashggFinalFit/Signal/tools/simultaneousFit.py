@@ -7,6 +7,7 @@ import scipy.stats
 from collections import OrderedDict as od
 from array import array
 import ctypes
+import os
 
 # Parameter lookup table for initialisation
 # So far defined up to MHPolyOrder=2
@@ -78,7 +79,7 @@ def poisson_interval(x,eSumW2,level=0.68):
 # Function to calc chi2 for binned fit given pdf, RooDataHist and xvar as inputs
 #def calcChi2(x,pdf,d,errorType="Sumw2",_verbose=False,fitRange=[100,180]):
 #def calcChi2(x,pdf,d,errorType="Poisson",_verbose=False,fitRange=[110,140]):
-def calcChi2(x,pdf,d,errorType="Poisson",_verbose=False,fitRange=[50,70]):
+def calcChi2(x,pdf,d,errorType="Poisson",_verbose=False,fitRange=[50,70], storeErrors=False):
 
   k = 0. # number of non empty bins (for calc degrees of freedom)
   normFactor = d.sumEntries()
@@ -117,6 +118,8 @@ def calcChi2(x,pdf,d,errorType="Poisson",_verbose=False,fitRange=[50,70]):
   if errorType == 'Poisson':
     # Change error to poisson intervals: take max interval as error
     eLo,eHi = poisson_interval(nData,eDataSumW2,level=0.68)
+    eLoArr = np.asarray(eLo)
+    eHiArr = np.asarray(eHi)
     #eDataPoisson = 0.5*(eHi+eLo)
     eDataPoisson = np.maximum(eHi,eLo) 
     #eDataPoisson = (nPdf>nData)*eHi + (nPdf<=nData)*eLo 
@@ -149,6 +152,9 @@ def calcChi2(x,pdf,d,errorType="Poisson",_verbose=False,fitRange=[50,70]):
   # Sum terms
   result = terms.sum()
 
+  if storeErrors:
+    return result, k, eLoArr, eHiArr
+
   return result,k
 
 # Function to add chi2 for multiple mass points
@@ -180,7 +186,7 @@ def nChi2Addition(X,ssf):
 # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~   
 class SimultaneousFit:
   # Constructor
-  def __init__(self,_name,_proc,_cat,_datasetForFit,_xvar,_MH,_MHLow,_MHHigh,_massPoints,_nBins, _errorType,_MHPolyOrder,_minimizerMethod,_minimizerTolerance,verbose=True):
+  def __init__(self,_name,_proc,_cat,_datasetForFit,_xvar,_MH,_MHLow,_MHHigh, _MHNominal, _massPoints,_nBins, _errorType,_MHPolyOrder,_minimizerMethod,_minimizerTolerance,verbose=True):
     self.name = _name
     self.proc = _proc
     self.cat = _cat
@@ -189,6 +195,7 @@ class SimultaneousFit:
     self.MH = _MH
     self.MHLow = _MHLow
     self.MHHigh = _MHHigh
+    self.MHNominal = int(_MHNominal)
     self.massPoints = _massPoints
     self.nBins = _nBins
     self.errorType = _errorType
@@ -199,12 +206,16 @@ class SimultaneousFit:
     # Prepare vars
     self.MH.setConstant(False)
     # self.MH.setVal(125)
-    self.MH.setVal(60)
+    self.MH.setVal(self.MHNominal)
+    # self.MH.setVal(40)
     self.MH.setBins(10)
     # self.dMH = ROOT.RooFormulaVar("dMH","dMH","@0-125.0",ROOT.RooArgList(self.MH)) 
-    self.dMH = ROOT.RooFormulaVar("dMH","dMH","@0-60.0",ROOT.RooArgList(self.MH)) 
-    # self.xvar.setVal(125)
-    self.xvar.setVal(60)
+    # self.dMH = ROOT.RooFormulaVar("dMH","dMH","@0-60.0",ROOT.RooArgList(self.MH)) 
+    self.dMH = ROOT.RooFormulaVar("dMH","dMH",f"@0-{self.MHNominal}",ROOT.RooArgList(self.MH))
+    # self.dMH = ROOT.RooFormulaVar("dMH","dMH","@0-40.0",ROOT.RooArgList(self.MH))
+    # self.xvar.setVal(125) 
+    self.xvar.setVal(self.MHNominal)
+    # self.xvar.setVal(40)
     self.xvar.setBins(self.nBins)
     # Dicts to store all fit vars, polynomials, pdfs and splines
     self.nGaussians = 1
@@ -240,6 +251,36 @@ class SimultaneousFit:
     X0 = []
     for i in range(len(self.FitParameters)): X0.append(self.FitParameters[i].getVal())
     return np.asarray(X0)
+  
+  def computeFinalErrorsAndSave(self, outdir="chi2_errors"):
+      os.makedirs(outdir, exist_ok=True)
+
+      fitRange = [self.MHLow, self.MHHigh]
+
+      for mp, d in self.DataHists.items():
+          self.MH.setVal(int(mp))
+
+          chi2, k, eLo, eHi = calcChi2(
+              self.xvar,
+              self.Pdfs['final'],
+              d,
+              errorType=self.errorType,
+              fitRange=fitRange,
+              storeErrors=True
+          )
+
+          # Save as npy
+          np.save(
+              f"{outdir}/errors_{mp}.npy",
+              {
+                  "eLo": eLo,
+                  "eHi": eHi,
+                  "mass": mp,
+                  "ndof": k
+              }
+          )
+
+
 
   # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~   
   # Function to normalise datasets and convert to RooDataHists for calc chi2
@@ -380,6 +421,7 @@ class SimultaneousFit:
     if self.verbose: print(" --> (%s) Running fit"%self.name)
     self.FitResult = minimize(nChi2Addition,x0,args=self,bounds=xbounds,method=self.minimizerMethod)
     self.Chi2 = self.getChi2()
+    # self.computeFinalErrorsAndSave()
     #self.Chi2 = nChi2Addition(self.FitResult['x'],self)
     # Print parameter post-fit values
     if self.verbose: self.printFitParameters(title="Post-fit")

@@ -5,6 +5,14 @@ from collections import OrderedDict as od
 from commonObjects import *
 import numpy as np
 from scipy.special import gammaincc
+import re
+
+extraDir = "/eos/user/b/bbapi/www/Signal_Modelling/10GeV/Run3_2024_BDT/Br/"
+extraDir_chi2 = "/eos/user/b/bbapi/www/Signal_Modelling/10GeV/Run3_2024_BDT/chi2_Br/"
+extraDir_fTest = "/eos/user/b/bbapi/www/Signal_Modelling/10GeV/Run3_2024_BDT/fTest_Br/"
+extraDir_splines = "/eos/user/b/bbapi/www/Signal_Modelling/10GeV/Run3_2024_BDT/splines_Br/"
+extraDir_mH = "/eos/user/b/bbapi/www/Signal_Modelling/10GeV/Run3_2024_BDT/mH_Br/"
+extraDir_sigfit = "/eos/user/b/bbapi/www/Signal_Modelling/10GeV/Run3_2024_BDT/sigfit_Br/"
 
 def chi2_pvalue_high_precision(chi2_val, ndof):
     """
@@ -223,6 +231,8 @@ def plotFTestResults(ssfs,_opt,_outdir="./",_extension='',_proc='',_cat='',_mass
   canv.Update()
   canv.SaveAs("%s/fTest_%s_%s_%s_chi2_vs_nGauss.png"%(_outdir,_cat,_proc,_extension))
   canv.SaveAs("%s/fTest_%s_%s_%s_chi2_vs_nGauss.pdf"%(_outdir,_cat,_proc,_extension))
+  canv.SaveAs("%s/fTest_%s_%s_%s_chi2_vs_nGauss.png"%(extraDir_chi2,_cat,_proc,_extension))
+  canv.SaveAs("%s/fTest_%s_%s_%s_chi2_vs_nGauss.pdf"%(extraDir_chi2,_cat,_proc,_extension))
 
 
 def plotFTest(ssfs,_opt=1,_outdir='./',_extension='',_proc='',_cat='',_mass='125'):
@@ -292,7 +302,8 @@ def plotFTest(ssfs,_opt=1,_outdir='./',_extension='',_proc='',_cat='',_mass='125
   canv.Update()
   canv.SaveAs("%s/fTest_%s_%s_%s.png"%(_outdir,_cat,_proc,_extension))
   canv.SaveAs("%s/fTest_%s_%s_%s.pdf"%(_outdir,_cat,_proc,_extension))
-
+  canv.SaveAs("%s/fTest_%s_%s_%s.png"%(extraDir_fTest,_cat,_proc,_extension))
+  canv.SaveAs("%s/fTest_%s_%s_%s.pdf"%(extraDir_fTest,_cat,_proc,_extension))
 
   # -----------------------------
   # ZOOMED VERSION (+/- 10 GeV around MH)
@@ -371,7 +382,12 @@ def plotFTest(ssfs,_opt=1,_outdir='./',_extension='',_proc='',_cat='',_mass='125
   canv_zoom.SaveAs(
       "%s/fTest_%s_%s_%s_zoom10GeV.pdf"%(_outdir,_cat,_proc,_extension)
   )
-
+  canv_zoom.SaveAs(
+      "%s/fTest_%s_%s_%s_zoom10GeV.png"%(extraDir_fTest,_cat,_proc,_extension)
+  )
+  canv_zoom.SaveAs(
+      "%s/fTest_%s_%s_%s_zoom10GeV.pdf"%(extraDir_fTest,_cat,_proc,_extension)
+  )
 
 # # Plot reduced chi2 vs nGauss
 # def plotFTestResults(ssfs,_opt,_outdir="./",_extension='',_proc='',_cat='',_mass='125'):
@@ -813,6 +829,8 @@ def plotPdfComponents(ssf, MH, MHLow, MHHigh, _outdir='./',_extension='',_proc='
   canv.Update()
   canv.SaveAs("%s/%sshape_pdf_components_%s_%s.png"%(_outdir,_extension,_proc,_cat))
   canv.SaveAs("%s/%sshape_pdf_components_%s_%s.pdf"%(_outdir,_extension,_proc,_cat))
+  canv.SaveAs("%s/%sshape_pdf_components_%s_%s.png"%(extraDir_sigfit,_extension,_proc,_cat))
+  canv.SaveAs("%s/%sshape_pdf_components_%s_%s.pdf"%(extraDir_sigfit,_extension,_proc,_cat))
 
 
     # -----------------------------
@@ -853,6 +871,9 @@ def plotPdfComponents(ssf, MH, MHLow, MHHigh, _outdir='./',_extension='',_proc='
 
   # also draw component PDFs (if present)
   for k in pdfs:
+      if k not in hists:
+        print(f"[WARNING] Histogram for {k} not found")
+        continue
       hists[k].GetXaxis().SetRangeUser(zoom_low, zoom_high)
       hists[k].Draw("HIST SAME")
       leg_zoom.AddEntry(hists[k],k,"L")
@@ -879,7 +900,8 @@ def plotPdfComponents(ssf, MH, MHLow, MHHigh, _outdir='./',_extension='',_proc='
   canv_zoom.Update()
   canv_zoom.SaveAs("%s/%sshape_pdf_components_%s_%s_zoom10GeV.png"%(_outdir,_extension,_proc,_cat))
   canv_zoom.SaveAs("%s/%sshape_pdf_components_%s_%s_zoom10GeV.pdf"%(_outdir,_extension,_proc,_cat))
-
+  canv_zoom.SaveAs("%s/%sshape_pdf_components_%s_%s_zoom10GeV.png"%(extraDir_sigfit,_extension,_proc,_cat))
+  canv_zoom.SaveAs("%s/%sshape_pdf_components_%s_%s_zoom10GeV.pdf"%(extraDir_sigfit,_extension,_proc,_cat))
 
 
 def plotInterpolation(_finalModel,
@@ -1026,7 +1048,8 @@ def plotInterpolation(_finalModel,
   canv.Update()
   canv.SaveAs("%s/%s_model_vs_mH.png"%(_outdir,_finalModel.name))
   canv.SaveAs("%s/%s_model_vs_mH.pdf"%(_outdir,_finalModel.name))
-
+  canv.SaveAs("%s/%s_model_vs_mH.png"%(extraDir_mH,_finalModel.name))
+  canv.SaveAs("%s/%s_model_vs_mH.pdf"%(extraDir_mH,_finalModel.name))
 
 
 
@@ -1118,12 +1141,11 @@ def plotSplines(_finalModel,_outdir="./",_nominalMass='125',splinesToPlot=['xs',
   canv.Update()
   canv.SaveAs("%s/%s_splines.png"%(_outdir,_finalModel.name))
   canv.SaveAs("%s/%s_splines.pdf"%(_outdir,_finalModel.name))
-
+  canv.SaveAs("%s/%s_splines.png"%(extraDir_splines,_finalModel.name))
+  canv.SaveAs("%s/%s_splines.pdf"%(extraDir_splines,_finalModel.name))
 # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 # Function for plotting final signal model: neat
 def plotSignalModel(_hists,_opt,_outdir=".",offset=0.02):
-
-  extraDir = "/eos/user/b/bbapi/www/Signal_Modelling/Run3_2024_without_syst/"
 
   colorMap = {'2016':38,'2017':30,'2018':46,'2022preEE':38,'2022postEE':30}
   canv = ROOT.TCanvas("c","c",650,600)
@@ -1282,7 +1304,12 @@ def plotSignalModel(_hists,_opt,_outdir=".",offset=0.02):
   lat1.SetTextSize(0.035)
   if _opt.procs == 'all': procStr, procExt = "", ""
   elif len(_opt.procs.split(","))>1: procStr, procExt = "Multiple processes", "_multipleProcs"
-  else: procStr, procExt = Translate(_opt.procs,translateProcs), "_%s"%_opt.procs
+  else: 
+    procStr, procExt = Translate(_opt.procs,translateProcs), "_%s"%_opt.procs
+    m = re.match(r"WHM(\d+)", procStr)
+    if m:
+        mass = m.group(1)
+        procStr = f"WH(M={mass} GeV)"
  
   if len(_opt.years.split(","))>1: yearStr, yearExt = "", ""
   else: yearStr, yearExt = _opt.years, "_%s"%_opt.years

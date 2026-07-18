@@ -13,7 +13,7 @@ trees2wsCfg = {
   'theoryWeightContainers':{}, # Theory weights to add to nominal + NOTAG RooDatasets, value corresponds to number of weights (0-N)
 
   # List of systematics: use string YEAR for year-dependent systematics
-  'systematics':["Material", "FNUF", "jecsystTotal", "ScaleEB2GIJazZ", "ScaleEE2GIJazZ", "Smearing2GIJazZ", "energyErrShift"],
+  'systematics':["ScaleEBZmmg", "ScaleEEZmmg", "Smearing", "energyErrShift", "FNUF", "Material", "jecsystTotal"],
 
   # Analysis categories: python list of cats or use 'auto' to extract from input tree
   'cats':'auto'

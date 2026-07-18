@@ -42,6 +42,7 @@
 #include "boost/algorithm/string/split.hpp"
 #include "boost/algorithm/string/classification.hpp"
 #include "boost/algorithm/string/predicate.hpp"
+#include <iomanip>
 
 #include "../../tdrStyle/tdrstyle.C"
 #include "../../tdrStyle/CMS_lumi.C"
@@ -57,20 +58,119 @@ bool BLIND = false;
 bool runFtestCheckWithToys=false;
 // int mgg_low =100;
 // int mgg_high =180;
-int mgg_low =12;
-int mgg_high =78;
+int mgg_low =10;
+int mgg_high =70;
+// int nBinsForMass = 2*(mgg_high-mgg_low);
 int nBinsForMass = 2*(mgg_high-mgg_low);
+
+#include <fstream>
+#include <iomanip>
+
+void printChi2PerBin(
+    RooRealVar *mass,
+    RooAbsPdf  *pdf,
+    RooDataSet *data,
+    const std::string &outFile,
+    int nBins
+)
+{
+    // ---------------------------------------
+    // Data histogram
+    // ---------------------------------------
+
+    TH1D *hData = (TH1D*)data->createHistogram(
+        "hData",
+        *mass,
+        RooFit::Binning(nBins)
+    );
+
+    // ---------------------------------------
+    // PDF histogram
+    // ---------------------------------------
+
+    TH1D *hPdf = (TH1D*)pdf->createHistogram(
+        "hPdf",
+        *mass,
+        RooFit::Binning(nBins)
+    );
+
+    // Normalize PDF to data yield
+    double dataYield = hData->Integral();
+    double pdfYield  = hPdf->Integral();
+
+    if (pdfYield > 0.)
+        hPdf->Scale(dataYield/pdfYield);
+
+    // ---------------------------------------
+    // Output file
+    // ---------------------------------------
+
+    std::ofstream fout(outFile.c_str());
+
+    fout << std::setw(5)  << "Bin"
+         << std::setw(12) << "LowEdge"
+         << std::setw(15) << "Data"
+         << std::setw(15) << "PDF"
+         << std::setw(15) << "Error"
+         << std::setw(15) << "Chi2"
+         << std::endl;
+
+    double chi2 = 0.0;
+    int nUsedBins = 0;
+
+    // ---------------------------------------
+    // Loop over bins
+    // ---------------------------------------
+
+    for (int ib=1; ib<=hData->GetNbinsX(); ib++) {
+
+        double d = hData->GetBinContent(ib);
+        double p = hPdf ->GetBinContent(ib);
+
+        double err = hData->GetBinError(ib);
+
+        if (err <= 0.) continue;
+
+        double chi2bin =
+            (d-p)*(d-p)/(err*err);
+
+        chi2 += chi2bin;
+        nUsedBins++;
+
+        fout << std::setw(5)  << ib
+             << std::setw(12) << hData->GetBinLowEdge(ib)
+             << std::setw(15) << d
+             << std::setw(15) << p
+             << std::setw(15) << err
+             << std::setw(15) << chi2bin
+             << std::endl;
+    }
+
+    fout << "\n=====================================\n";
+    fout << "Total Chi2     = " << chi2 << "\n";
+    fout << "Used bins      = " << nUsedBins << "\n";
+    fout << "Chi2 / bin     = " << chi2/nUsedBins << "\n";
+    fout << "=====================================\n";
+
+    std::cout << "Finished chi2 calculation" << std::endl;
+
+    fout.close();
+
+    delete hData;
+    delete hPdf;
+}
+
 
 RooRealVar *intLumi_ = new RooRealVar("IntLumi","hacked int lumi", 1000.);
 
 TRandom3 *RandomGen = new TRandom3();
 
-RooAbsPdf* getPdf(PdfModelBuilder &pdfsModel, string type, int order, const char* ext=""){
+RooAbsPdf* getPdf(PdfModelBuilder &pdfsModel, string type, int order, const char* ext="", string fCat=""){
   
   if (type=="Bernstein") return pdfsModel.getBernstein(Form("%s_bern%d",ext,order),order); 
   else if (type=="Chebychev") return pdfsModel.getChebychev(Form("%s_cheb%d",ext,order),order); 
-  else if (type=="Exponential") return pdfsModel.getExponentialSingle(Form("%s_exp%d",ext,order),order); 
-  else if (type=="PowerLaw") return pdfsModel.getPowerLawSingle(Form("%s_pow%d",ext,order),order); 
+  else if (type=="Exponential") return pdfsModel.getExponentialSingle(Form("%s_exp%d",ext,order),order, fCat); 
+  else if (type=="PowerLaw") return pdfsModel.getPowerLawSingle(Form("%s_pow%d",ext,order),order, fCat); 
   else if (type=="Laurent") return pdfsModel.getLaurentSeries(Form("%s_lau%d",ext,order),order); 
   else {
     cerr << "[ERROR] -- getPdf() -- type " << type << " not recognised." << endl;
@@ -248,6 +348,8 @@ double getGoodnessOfFit(RooRealVar *mass, RooAbsPdf *mpdf, RooDataSet *data, std
 
   // The first thing is to check if the number of entries in any bin is < 5 
   // if so, we don't rely on asymptotic approximations
+
+  double prob_asymptotic = TMath::Prob(chi2*(nBinsForMass-np),nBinsForMass-np);
  
   if ((double)data->sumEntries()/nBinsForMass < 5 ){
 
@@ -256,6 +358,7 @@ double getGoodnessOfFit(RooRealVar *mass, RooAbsPdf *mpdf, RooDataSet *data, std
     RooArgSet *params = pdf->getParameters(*data);
     RooArgSet preParams;
     params->snapshot(preParams);
+    double prob_asymptotic;
     int ndata = data->sumEntries();
  
     int npass =0;
@@ -277,6 +380,9 @@ double getGoodnessOfFit(RooRealVar *mass, RooAbsPdf *mpdf, RooDataSet *data, std
       delete plot_t;
     }
     std::cout << "[INFO] complete" << std::endl;
+    std::cout << "npass = " << npass
+          << " / " << ntoys
+          << std::endl;
     prob = (double)npass / ntoys;
 
     TCanvas *can = new TCanvas();
@@ -300,23 +406,37 @@ double getGoodnessOfFit(RooRealVar *mass, RooAbsPdf *mpdf, RooDataSet *data, std
     prob = TMath::Prob(chi2*(nBinsForMass-np),nBinsForMass-np);
   }
   std::cout << "[INFO] Chi2 in Observed =  " << chi2*(nBinsForMass-np) << std::endl;
+  std::cout << "[INFO] NDF in Observed =  " << nBinsForMass-np << std::endl;
   std::cout << "[INFO] p-value  =  " << prob << std::endl;
   delete pdf;
-  return prob;
+  return prob, prob_asymptotic;
 
 }
 
-void plot(RooRealVar *mass, RooAbsPdf *pdf, RooDataSet *data, string name,vector<string> flashggCats_, int status, double *prob){
+void plot(RooRealVar *mass, RooAbsPdf *pdf, RooDataSet *data, string name,vector<string> flashggCats_, int status, double *prob, double *prob_asymptotic, double *chisq, int *NDF_val){
   
   // Chi2 taken from full range fit
   RooPlot *plot_chi2 = mass->frame();
   data->plotOn(plot_chi2,Binning(nBinsForMass));
   pdf->plotOn(plot_chi2);
+  std::cout << "Writing file = "
+          << Form("%s_chi2.txt",name.c_str())
+          << std::endl;
+  printChi2PerBin(
+      mass,
+      pdf,
+      data,
+      Form("%s_chi2.txt",name.c_str()),
+      nBinsForMass
+  );
 
   int np = pdf->getParameters(*data)->getSize()+1; //Because this pdf has no extend
+  std::cout << "[INFO] Calculating GOF for pdf " << pdf->GetName() << ", using " <<np << " fitted parameters" <<std::endl;
   double chi2 = plot_chi2->chiSquare(np);
+  *NDF_val = (nBinsForMass-np);
+  *chisq = chi2*(nBinsForMass-np);
  
-  *prob = getGoodnessOfFit(mass,pdf,data,name);
+  *prob, *prob_asymptotic = getGoodnessOfFit(mass,pdf,data,name);
   RooPlot *plot = mass->frame();
   mass->setRange("unblindReg_1",mgg_low,115);
   mass->setRange("unblindReg_2",135,mgg_high);
@@ -330,14 +450,15 @@ void plot(RooRealVar *mass, RooAbsPdf *pdf, RooDataSet *data, string name,vector
  // data->plotOn(plot,Binning(mgg_high-mgg_low));
   TCanvas *canv = new TCanvas();
   pdf->plotOn(plot);//,RooFit::NormRange("fitdata_1,fitdata_2"));
-  pdf->paramOn(plot,RooFit::Layout(0.34,0.96,0.89),RooFit::Format("NEA",AutoPrecision(1)));
+  pdf->paramOn(plot,RooFit::Layout(0.14,0.96,0.89),RooFit::Format("NEA",AutoPrecision(1)));
   if (BLIND) plot->SetMinimum(0.0001);
   plot->SetTitle("");
   plot->Draw();
   TLatex *lat = new TLatex();
   lat->SetNDC();
   lat->SetTextFont(42);
-  lat->DrawLatex(0.1,0.92,Form("#chi^{2} = %.3f, Prob = %.2f, Fit Status = %d ",chi2*(nBinsForMass-np),*prob,status));
+  // lat->DrawLatex(0.1,0.92,Form("#chi^{2}/NDF = %.3f, Prob = %.2f, Fit Status = %d ",chi2*(nBinsForMass-np),*prob,status));
+  lat->DrawLatex(0.1,0.92,Form("#chi^{2}/NDF = %.3f, Prob = %.2f, Fit Status = %d ",chi2,*prob,status));
   canv->SaveAs(name.c_str());
  	
 	//plot_chi2->Draw();
@@ -352,11 +473,16 @@ void plot(RooRealVar *mass, RooMultiPdf *pdfs, RooCategory *catIndex, RooDataSet
   // TLegend *leg = new TLegend(0.5,0.55,0.92,0.88);
   // leg->SetFillColor(0);
   // leg->SetLineColor(1);
-  TLegend *leg = new TLegend(0.5,0.20,0.92,0.45);
+  // TLegend *leg = new TLegend(0.5,0.20,0.92,0.45);
+  TLegend *leg = new TLegend(0.77,0.55,0.98,0.88);
 
   leg->SetFillStyle(0);   // transparent background
   leg->SetBorderSize(0);  // no border
+  leg->SetTextSize(0.017);
   RooPlot *plot = mass->frame();
+
+  plot->GetXaxis()->SetLabelSize(0);
+  plot->GetXaxis()->SetTitleSize(0);
 
   mass->setRange("unblindReg_1",mgg_low,115);
   mass->setRange("unblindReg_2",135,mgg_high);
@@ -366,15 +492,21 @@ void plot(RooRealVar *mass, RooMultiPdf *pdfs, RooCategory *catIndex, RooDataSet
     data->plotOn(plot,Binning(mgg_high-mgg_low),Invisible());
   }
   else data->plotOn(plot,Binning(mgg_high-mgg_low)); 
-  TCanvas *canv = new TCanvas();
+  // else data->plotOn(plot,Binning((0.45*(mgg_high-mgg_low)))); 
+  // TCanvas *canv = new TCanvas();
+  TCanvas *canv = new TCanvas("canv","",1100,800);
   ///start extra bit for ratio plot///
   RooHist *plotdata = (RooHist*)plot->getObject(plot->numItems()-1);
   bool doRatioPlot_=1;
   TPad *pad1 = new TPad("pad1","pad1",0,0.25,1,1);
   TPad *pad2 = new TPad("pad2","pad2",0,0,1,0.35);
   pad1->SetBottomMargin(0.18);
+  pad1->SetRightMargin(0.25);
+  pad1->SetLeftMargin(0.11);
+  pad2->SetLeftMargin(0.11);
+  pad2->SetRightMargin(0.25);
   pad2->SetTopMargin(0.00001);
-  pad2->SetBottomMargin(0.25);
+  pad2->SetBottomMargin(0.30);
   pad1->Draw();
   pad2->Draw();
   pad1->cd();
@@ -447,6 +579,11 @@ void plot(RooRealVar *mass, RooMultiPdf *pdfs, RooCategory *catIndex, RooDataSet
   hdummy->GetXaxis()->SetTitleSize(0.12);
   hdummy->Draw("HIST");
   hdummy->GetYaxis()->SetNdivisions(808);
+  hdummy->GetXaxis()->SetLabelSize(0.11);
+  hdummy->GetYaxis()->SetLabelSize(0.10);
+
+  hdummy->GetXaxis()->SetTitleSize(0.12);
+  // hdummy->GetYaxis()->SetTitleSize(0.10);
 
   TLine *line3 = new TLine(mgg_low,0.,mgg_high,0.);
   line3->SetLineColor(bestcol);
@@ -604,8 +741,8 @@ int main(int argc, char* argv[]){
   extraText  = "Preliminary";  // default extra text is "Preliminary"
   lumi_8TeV  = "19.1 fb^{-1}"; // default is "19.7 fb^{-1}"
   lumi_7TeV  = "4.9 fb^{-1}";  // default is "5.1 fb^{-1}"
-  lumi_sqrtS = "13 TeV";       // used with iPeriod = 0, e.g. for simulation-only plots (default is an empty string)
-  string year_ = "2016";
+  lumi_sqrtS = "13.6 TeV";       // used with iPeriod = 0, e.g. for simulation-only plots (default is an empty string)
+  string year_ = "2024";
   //int year_ = 2017;
 
   string fileName;
@@ -674,6 +811,10 @@ int main(int argc, char* argv[]){
 
 	}
 
+  std::ofstream logfile(Form("full_fTest_log_%s.txt", flashggCats_[0].c_str()));
+
+  logfile << "nCats considered: " << ncats << std::endl;
+
   if(verbose) std::cout << "[INFO] SaveMultiPdf? " << saveMultiPdf << std::endl;
   TFile *outputfile;
   RooWorkspace *outputws;
@@ -730,12 +871,12 @@ int main(int argc, char* argv[]){
 	functionClasses.push_back("Bernstein");
 	functionClasses.push_back("Exponential");
 	functionClasses.push_back("PowerLaw");
-	functionClasses.push_back("Laurent");
+	// functionClasses.push_back("Laurent");
 	map<string,string> namingMap;
 	namingMap.insert(pair<string,string>("Bernstein","pol"));
 	namingMap.insert(pair<string,string>("Exponential","exp"));
 	namingMap.insert(pair<string,string>("PowerLaw","pow"));
-	namingMap.insert(pair<string,string>("Laurent","lau"));
+	// namingMap.insert(pair<string,string>("Laurent","lau"));
 
 	// store results here
 
@@ -748,9 +889,10 @@ int main(int argc, char* argv[]){
 
 	PdfModelBuilder pdfsModel;
 	RooRealVar *mass = (RooRealVar*)inWS->var("CMS_hgg_mass");
+  mass->setRange(10., 70.);
 	std:: cout << "[INFO] Got mass from ws " << mass << std::endl;
 	pdfsModel.setObsVar(mass);
-	double upperEnvThreshold = 0.1; // upper threshold on delta(chi2) to include function in envelope (looser than truth function)
+	double upperEnvThreshold = 0.9; // upper threshold on delta(chi2) to include function in envelope (looser than truth function)
 
 	fprintf(resFile,"Truth Model & d.o.f & $\\Delta NLL_{N+1}$ & $p(\\chi^{2}>\\chi^{2}_{(N\\rightarrow N+1)})$ \\\\\n");
 	fprintf(resFile,"\\hline\n");
@@ -793,6 +935,7 @@ int main(int argc, char* argv[]){
 		}
 		RooDataSet *dataFull;
 		RooDataSet *dataFull0;
+    logfile << "===== Category: " << catname << " =====" << std::endl;
 		if (isData_) {
     // dataFull = (RooDataSet*)inWS->data(Form("Data_13TeV_%s",catname.c_str()));
     dataFull = (RooDataSet*)inWS->data(catname.c_str());
@@ -860,116 +1003,32 @@ int main(int argc, char* argv[]){
 
     std::cout << "===== END DEBUG =====" << std::endl;
 
-		// RooDataHist thisdataBinned(thisdataBinned_name.c_str(),"data",*mass,*dataFull);
-		// data = (RooDataSet*)&thisdataBinned;
+  //------------------------------------------------------------------------------------------------------------------------------------
 
-// -----------------------------------------------Old script---------------------------------------------------------------
+    // // First snippet fixed
     // double binWidth = (mgg_high - mgg_low) / nBinsForMass;
     // double new_low  = mgg_low  + binWidth;
     // double new_high = mgg_high - binWidth;
-    // double luminosity = 1;
-    // double Xsec = 4.634;
-    // double scale = luminosity * Xsec;
+
     // RooDataSet* dataReduced = (RooDataSet*) dataFull->reduce(
     //     Form("CMS_hgg_mass > %f && CMS_hgg_mass < %f", new_low, new_high)
     // );
 
-    // // RooDataSet* dataScaled = new RooDataSet(
-    // //     "dataScaled",
-    // //     "dataScaled",
-    // //     dataReduced,
-    // //     *dataReduced->get(),
-    // //     0,
-    // //     "weight"
-    // // );
-
-    // // RooRealVar* wsp = (RooRealVar*)dataReduced->get()->find("weight");
-
-    // // RooFormulaVar w_scaled("w_scaled","@0 * @1",RooArgList(*wsp, RooConst(scale)));
-
-    // // RooDataSet* dataScaled = new RooDataSet(
-    // //     "dataScaled","dataScaled",
-    // //     *dataReduced->get(),
-    // //     WeightVar(w_scaled)
-    // // );
-
-    // RooRealVar* wsp = (RooRealVar*) dataReduced->get()->find("weight");
-
-    // RooDataSet* dataScaled = new RooDataSet(
-    //     "dataScaled",
-    //     "dataScaled",
-    //     *dataReduced->get(),
-    //     WeightVar(*wsp)
-    // );
-
-    // for (int i = 0; i < dataReduced->numEntries(); i++) {
-    //     const RooArgSet* row = dataReduced->get(i);
-
-    //     double w = dataReduced->weight();   // original weight
-    //     double w_new = w * scale;
-
-    //     dataScaled->add(*row, w_new);
-    // }
-
-    // RooDataHist thisdataBinned("thisdataBinned","data",*mass,*dataScaled);
-    // data = (RooDataSet*)&thisdataBinned;
-
-    // -----------------------------------------------Old script---------------------------------------------------------------
-
-    //------------------------------------------------ New version-------------------------------------------------------------
-
-    // double binWidth = (mgg_high - mgg_low) / nBinsForMass;
-
-    // double new_low  = mgg_low  + binWidth;
-    // double new_high = mgg_high - binWidth;
-
-    // // ---------------------------------------------------------
-    // // Reduce dataset only in mass range
-    // // ---------------------------------------------------------
-
-    // RooDataSet* dataReduced = (RooDataSet*) dataFull->reduce(
-    //     Form(
-    //         "CMS_hgg_mass > %f && CMS_hgg_mass < %f",
-    //         new_low,
-    //         new_high
-    //     )
-    // );
-
-    // // ---------------------------------------------------------
-    // // Convert directly to RooDataHist
-    // // preserving original HiggsDNA weights
-    // // ---------------------------------------------------------
-
-    // RooDataHist thisdataBinned(
+    // RooDataHist* thisdataBinned = new RooDataHist(   // <-- heap allocation
     //     "thisdataBinned",
     //     "data",
     //     *mass,
     //     *dataReduced
     // );
 
-    // data = (RooDataSet*)&thisdataBinned;
+    // data = (RooDataSet*) thisdataBinned;   // pointer remains valid
 
+  //------------------------------------------------------------------------------------------------------------------------------------
 
+    RooDataHist thisdataBinned(thisdataBinned_name.c_str(),"data",*mass,*dataFull);
+		data = (RooDataSet*)&thisdataBinned;
 
-
-
-    // First snippet fixed
-    double binWidth = (mgg_high - mgg_low) / nBinsForMass;
-    double new_low  = mgg_low  + binWidth;
-    double new_high = mgg_high - binWidth;
-
-    RooDataSet* dataReduced = (RooDataSet*) dataFull->reduce(
-        Form("CMS_hgg_mass > %f && CMS_hgg_mass < %f", new_low, new_high)
-    );
-
-    RooDataHist* thisdataBinned = new RooDataHist(   // <-- heap allocation
-        "thisdataBinned",
-        "data",
-        *mass,
-        *dataReduced
-    );
-
-    data = (RooDataSet*) thisdataBinned;   // pointer remains valid
+    std::cout << dataFull->sumEntries("CMS_hgg_mass>=10 && CMS_hgg_mass<11") << " entries in [10,11) GeV" << std::endl;
 
   //-----------------------------------------------------------------------------------------------------------------------------------
 
@@ -994,8 +1053,18 @@ int main(int argc, char* argv[]){
 
 			int counter =0;
 			//	while (prob<0.05){
-			while (prob<0.05 && order < 7){ //FIXME
-				RooAbsPdf *bkgPdf = getPdf(pdfsModel,*funcType,order,Form("ftest_pdf_%d_%s",(cat+catOffset),ext.c_str()));
+			while ( order < 7){ //FIXME
+
+        std::cout << "\n======================================" << std::endl;
+        std::cout << "Leaving F-test loop for " << *funcType << std::endl;
+        std::cout << "cache_order = " << cache_order << std::endl;
+        std::cout << "prev_order  = " << prev_order << std::endl;
+        std::cout << "cache_pdf   = " << cache_pdf << std::endl;
+        std::cout << "prev_pdf    = " << prev_pdf << std::endl;
+        std::cout << "prob        = " << prob << std::endl;
+        std::cout << "chi2        = " << chi2 << std::endl;
+        std::cout << "======================================\n" << std::endl;
+				RooAbsPdf *bkgPdf = getPdf(pdfsModel,*funcType,order,Form("ftest_pdf_%d_%s",(cat+catOffset),ext.c_str()), flashggCats_[cat]);
 				if (!bkgPdf){
 					// assume this order is not allowed
 					order++;
@@ -1008,6 +1077,7 @@ int main(int argc, char* argv[]){
         bkgPdf->Print();
 					runFit(bkgPdf,data,&thisNll,&fitStatus,/*max iterations*/3);//bkgPdf->fitTo(*data,Save(true),RooFit::Minimizer("Minuit2","minimize"));
 					if (fitStatus!=0) std::cout << "[WARNING] Warning -- Fit status for " << bkgPdf->GetName() << " at " << fitStatus <<std::endl;
+          logfile << "[DEBUG] Fit status for " << bkgPdf->GetName() << " at " << fitStatus << std::endl;
        
 					chi2 = 2.*(prevNll-thisNll);
 					if (chi2<0. && order>1) chi2=0.;
@@ -1015,13 +1085,19 @@ int main(int argc, char* argv[]){
 						prob = getProbabilityFtest(chi2,order-prev_order,prev_pdf,bkgPdf,mass,data
 								,Form("%s/Ftest_from_%s%d_cat%d.pdf",outDir.c_str(),funcType->c_str(),order,(cat+catOffset)));
 						std::cout << "[INFO]  F-test Prob(chi2>chi2(data)) == " << prob << std::endl;
+            logfile << "[DEBUG] F-test Prob(chi2>chi2(data)) == " << prob << std::endl;
 					} else {
 						prob = 0;
 					}
-					double gofProb=0;
+					double gofProb=0.0;
+          double gofProbAsymptotic=0.0;
+          double Chi2=0;
+          int NDF_val=0;
 					// otherwise we get it later ...
-					if (!saveMultiPdf) plot(mass,bkgPdf,data,Form("%s/%s%d_cat%d.pdf",outDir.c_str(),funcType->c_str(),order,(cat+catOffset)),flashggCats_,fitStatus,&gofProb);
+					if (!saveMultiPdf) plot(mass,bkgPdf,data,Form("%s/%s%d_cat%d.pdf",outDir.c_str(),funcType->c_str(),order,(cat+catOffset)),flashggCats_,fitStatus,&gofProb, &gofProbAsymptotic, &Chi2, &NDF_val);
 					cout << "[INFO]\t " << *funcType << " " << order << " " << prevNll << " " << thisNll << " " << chi2 << " " << prob << endl;
+          logfile << "[DEBUG]\t " << " funcType " << " " << " order " << " " << " prevNll " << " " << " thisNll " << " " << " chi2 " << " " << "NDF" << " prob " << std::endl;
+          logfile << "[DEBUG]\t " << *funcType << " " << order << " " << prevNll << " " << thisNll << " " << chi2 << " " << NDF_val << " " << prob << std::endl;
 					//fprintf(resFile,"%15s && %d && %10.2f && %10.2f && %10.2f \\\\\n",funcType->c_str(),order,thisNll,chi2,prob);
 					prevNll=thisNll;
 					cache_order=prev_order;
@@ -1032,6 +1108,16 @@ int main(int argc, char* argv[]){
 				}
 				counter++;
 			}
+
+      // if (*funcType == "PowerLaw" && cache_pdf == NULL) {
+      //     cache_pdf   = prev_pdf;
+      //     cache_order = prev_order;
+      // }
+
+      if (cache_pdf == NULL) {
+          cache_pdf   = prev_pdf;
+          cache_order = prev_order;
+      }
 
 			fprintf(resFile,"%15s & %d & %5.2f & %5.2f \\\\\n",funcType->c_str(),cache_order+1,chi2,prob);
 			choices.insert(pair<string,int>(*funcType,cache_order));
@@ -1052,7 +1138,8 @@ int main(int argc, char* argv[]){
 				std::cout << "[INFO] Upper end Threshold for highest order function " << upperEnvThreshold <<std::endl;
 
 				while (prob<upperEnvThreshold){
-					RooAbsPdf *bkgPdf = getPdf(pdfsModel,*funcType,order,Form("env_pdf_%d_%s",(cat+catOffset),ext.c_str()));
+					RooAbsPdf *bkgPdf = getPdf(pdfsModel,*funcType,order,Form("env_pdf_%d_%s",(cat+catOffset),ext.c_str()), flashggCats_[cat]);
+
 					if (!bkgPdf ){
 						// assume this order is not allowed
 						if (order >6) { std::cout << " [WARNING] could not add ] " << std::endl; break ;}
@@ -1075,12 +1162,31 @@ int main(int argc, char* argv[]){
 						cache_pdf=prev_pdf;
 
 						// Calculate goodness of fit for the thing to be included (will use toys for lowstats)!
-						double gofProb =0; 
-						plot(mass,bkgPdf,data,Form("%s/%s%d_cat%d.pdf",outDir.c_str(),funcType->c_str(),order,(cat+catOffset)),flashggCats_,fitStatus,&gofProb);
+						double gofProb =0.0; 
+            double gofProbassymp =0.0;
+            double Chi2=0;
+            int NDF_val=0;
+						plot(mass,bkgPdf,data,Form("%s/%s%d_cat%d.pdf",outDir.c_str(),funcType->c_str(),order,(cat+catOffset)),flashggCats_,fitStatus,&gofProb, &gofProbassymp, &Chi2, &NDF_val);
 
-						if ((prob < upperEnvThreshold) ) { // Looser requirements for the envelope
+            // logfile << "[DEBUG] Goodness of fit for " << bkgPdf->GetName() << " is " << gofProb << std::endl;
+            logfile << std::scientific
+              << " fit chi2 " << Chi2
+              << "[DEBUG] Goodness of fit for "
+              << bkgPdf->GetName()
+              << " is "
+              << gofProb
+              << " (asymptotic: "
+              << gofProbassymp
+              << ")"
+              << " with NDF = "
+              << NDF_val
+              << std::endl;
 
-							if (gofProb > 0.01 || order == truthOrder ) {  // Good looking fit or one of our regular truth functions
+						// if ((prob < upperEnvThreshold) ) { // Looser requirements for the envelope
+            if (true) {
+
+							// if (gofProb > 0.01 || order == truthOrder ) {  // Good looking fit or one of our regular truth functions
+              if (true) { 
 
 								std::cout << "[INFO] Adding to Envelope " << bkgPdf->GetName() << " "<< gofProb 
 									<< " 2xNLL + c is " << myNll + bkgPdf->getVariables()->getSize() <<  std::endl;
@@ -1181,6 +1287,7 @@ int main(int argc, char* argv[]){
 			fprintf(dfile,"\n");
 		}
 		inFile->Close();
+    logfile.close();
 
 		return 0;
 	}

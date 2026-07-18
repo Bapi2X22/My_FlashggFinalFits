@@ -1,0 +1,607 @@
+digraph "pdf_binCAT1"{
+"pdf_binCAT1" [ color=red, label="RooProdPdf
+pdf_binCAT1
+0.297178"];
+"lumi_13p6TeV_2022_Pdf" [ color=red, label="SimpleGaussianConstraint
+lumi_13p6TeV_2022_Pdf
+1.000000"];
+"lumi_13p6TeV_2022" [ color=blue, label="RooRealVar
+lumi_13p6TeV_2022
+0.000000"];
+"lumi_13p6TeV_2022_In" [ color=blue, label="RooRealVar
+lumi_13p6TeV_2022_In
+0.000000"];
+"1" [ color=red, label="RooConstVar
+1
+1.000000"];
+"CMS_hgg_PileupWeight_Pdf" [ color=red, label="SimpleGaussianConstraint
+CMS_hgg_PileupWeight_Pdf
+1.000000"];
+"CMS_hgg_PileupWeight" [ color=blue, label="RooRealVar
+CMS_hgg_PileupWeight
+0.000000"];
+"CMS_hgg_PileupWeight_In" [ color=blue, label="RooRealVar
+CMS_hgg_PileupWeight_In
+0.000000"];
+"CMS_hgg_nuisance_ScaleEBZmmg_2024_Pdf" [ color=red, label="SimpleGaussianConstraint
+CMS_hgg_nuisance_ScaleEBZmmg_2024_Pdf
+1.000000"];
+"CMS_hgg_nuisance_ScaleEBZmmg_2024" [ color=blue, label="RooRealVar
+CMS_hgg_nuisance_ScaleEBZmmg_2024
+0.000000"];
+"CMS_hgg_nuisance_ScaleEBZmmg_2024_In" [ color=blue, label="RooRealVar
+CMS_hgg_nuisance_ScaleEBZmmg_2024_In
+0.000000"];
+"CMS_hgg_nuisance_ScaleEEZmmg_2024_Pdf" [ color=red, label="SimpleGaussianConstraint
+CMS_hgg_nuisance_ScaleEEZmmg_2024_Pdf
+1.000000"];
+"CMS_hgg_nuisance_ScaleEEZmmg_2024" [ color=blue, label="RooRealVar
+CMS_hgg_nuisance_ScaleEEZmmg_2024
+0.000000"];
+"CMS_hgg_nuisance_ScaleEEZmmg_2024_In" [ color=blue, label="RooRealVar
+CMS_hgg_nuisance_ScaleEEZmmg_2024_In
+0.000000"];
+"CMS_hgg_nuisance_Smearing_2024_Pdf" [ color=red, label="SimpleGaussianConstraint
+CMS_hgg_nuisance_Smearing_2024_Pdf
+1.000000"];
+"CMS_hgg_nuisance_Smearing_2024" [ color=blue, label="RooRealVar
+CMS_hgg_nuisance_Smearing_2024
+0.000000"];
+"CMS_hgg_nuisance_Smearing_2024_In" [ color=blue, label="RooRealVar
+CMS_hgg_nuisance_Smearing_2024_In
+0.000000"];
+"CMS_hgg_nuisance_Material_2024_Pdf" [ color=red, label="SimpleGaussianConstraint
+CMS_hgg_nuisance_Material_2024_Pdf
+1.000000"];
+"CMS_hgg_nuisance_Material_2024" [ color=blue, label="RooRealVar
+CMS_hgg_nuisance_Material_2024
+0.000000"];
+"CMS_hgg_nuisance_Material_2024_In" [ color=blue, label="RooRealVar
+CMS_hgg_nuisance_Material_2024_In
+0.000000"];
+"CMS_hgg_nuisance_FNUF_2024_Pdf" [ color=red, label="SimpleGaussianConstraint
+CMS_hgg_nuisance_FNUF_2024_Pdf
+1.000000"];
+"CMS_hgg_nuisance_FNUF_2024" [ color=blue, label="RooRealVar
+CMS_hgg_nuisance_FNUF_2024
+0.000000"];
+"CMS_hgg_nuisance_FNUF_2024_In" [ color=blue, label="RooRealVar
+CMS_hgg_nuisance_FNUF_2024_In
+0.000000"];
+"CMS_hgg_nuisance_NonLinearity_Pdf" [ color=red, label="SimpleGaussianConstraint
+CMS_hgg_nuisance_NonLinearity_Pdf
+1.000000"];
+"CMS_hgg_nuisance_NonLinearity" [ color=blue, label="RooRealVar
+CMS_hgg_nuisance_NonLinearity
+0.000000"];
+"CMS_hgg_nuisance_NonLinearity_In" [ color=blue, label="RooRealVar
+CMS_hgg_nuisance_NonLinearity_In
+0.000000"];
+"0.002" [ color=red, label="RooConstVar
+0.002
+0.002000"];
+"CMS_hgg_nuisance_Geant4_Pdf" [ color=red, label="SimpleGaussianConstraint
+CMS_hgg_nuisance_Geant4_Pdf
+1.000000"];
+"CMS_hgg_nuisance_Geant4" [ color=blue, label="RooRealVar
+CMS_hgg_nuisance_Geant4
+0.000000"];
+"CMS_hgg_nuisance_Geant4_In" [ color=blue, label="RooRealVar
+CMS_hgg_nuisance_Geant4_In
+0.000000"];
+"0.0005" [ color=red, label="RooConstVar
+0.0005
+0.000500"];
+"MCStat_2024_CAT1_Pdf" [ color=red, label="SimpleGaussianConstraint
+MCStat_2024_CAT1_Pdf
+1.000000"];
+"MCStat_2024_CAT1" [ color=blue, label="RooRealVar
+MCStat_2024_CAT1
+0.000000"];
+"MCStat_2024_CAT1_In" [ color=blue, label="RooRealVar
+MCStat_2024_CAT1_In
+0.000000"];
+"pdf_binCAT1_nuis" [ color=red, label="RooAddPdf
+pdf_binCAT1_nuis
+0.297178"];
+"shapeSig_WHM50Y2024_2024_hgg_CAT1" [ color=red, label="RooAddPdf
+shapeSig_WHM50Y2024_2024_hgg_CAT1
+0.000524"];
+"gaus_g0_WHM50Y2024_2024_CAT1_13TeV" [ color=red, label="RooGaussian
+gaus_g0_WHM50Y2024_2024_CAT1_13TeV
+0.000000"];
+"CMS_hgg_mass" [ color=blue, label="RooRealVar
+CMS_hgg_mass
+69.750000"];
+"mean_g0_WHM50Y2024_2024_CAT1_13TeV" [ color=red, label="RooFormulaVar
+mean_g0_WHM50Y2024_2024_CAT1_13TeV
+49.909152"];
+"MH" [ color=blue, label="RooRealVar
+MH
+50.000000"];
+"dm_g0_WHM50Y2024_2024_CAT1_13TeV" [ color=red, label="RooSpline1D
+dm_g0_WHM50Y2024_2024_CAT1_13TeV
+-0.090848"];
+"const_WHM50Y2024_2024_CAT1_13TeV_mean_ScaleEBZmmg_2024" [ color=red, label="RooConstVar
+const_WHM50Y2024_2024_CAT1_13TeV_mean_ScaleEBZmmg_2024
+0.000923"];
+"const_WHM50Y2024_2024_CAT1_13TeV_mean_ScaleEEZmmg_2024" [ color=red, label="RooConstVar
+const_WHM50Y2024_2024_CAT1_13TeV_mean_ScaleEEZmmg_2024
+0.000230"];
+"const_WHM50Y2024_2024_CAT1_13TeV_mean_FNUF_2024" [ color=red, label="RooConstVar
+const_WHM50Y2024_2024_CAT1_13TeV_mean_FNUF_2024
+0.001189"];
+"const_WHM50Y2024_2024_CAT1_13TeV_mean_Material_2024" [ color=red, label="RooConstVar
+const_WHM50Y2024_2024_CAT1_13TeV_mean_Material_2024
+0.000823"];
+"const_WHM50Y2024_2024_CAT1_13TeV_mean_Smearing_2024" [ color=red, label="RooConstVar
+const_WHM50Y2024_2024_CAT1_13TeV_mean_Smearing_2024
+0.000153"];
+"sigma_g0_WHM50Y2024_2024_CAT1_13TeV" [ color=red, label="RooFormulaVar
+sigma_g0_WHM50Y2024_2024_CAT1_13TeV
+0.633327"];
+"sigma_fit_g0_WHM50Y2024_2024_CAT1_13TeV" [ color=red, label="RooSpline1D
+sigma_fit_g0_WHM50Y2024_2024_CAT1_13TeV
+0.633327"];
+"const_WHM50Y2024_2024_CAT1_13TeV_sigma_ScaleEBZmmg_2024" [ color=red, label="RooConstVar
+const_WHM50Y2024_2024_CAT1_13TeV_sigma_ScaleEBZmmg_2024
+0.059500"];
+"const_WHM50Y2024_2024_CAT1_13TeV_sigma_ScaleEEZmmg_2024" [ color=red, label="RooConstVar
+const_WHM50Y2024_2024_CAT1_13TeV_sigma_ScaleEEZmmg_2024
+0.065074"];
+"const_WHM50Y2024_2024_CAT1_13TeV_sigma_FNUF_2024" [ color=red, label="RooConstVar
+const_WHM50Y2024_2024_CAT1_13TeV_sigma_FNUF_2024
+0.065186"];
+"const_WHM50Y2024_2024_CAT1_13TeV_sigma_Material_2024" [ color=red, label="RooConstVar
+const_WHM50Y2024_2024_CAT1_13TeV_sigma_Material_2024
+0.059185"];
+"const_WHM50Y2024_2024_CAT1_13TeV_sigma_Smearing_2024" [ color=red, label="RooConstVar
+const_WHM50Y2024_2024_CAT1_13TeV_sigma_Smearing_2024
+0.054430"];
+"frac_g0_WHM50Y2024_2024_CAT1_13TeV" [ color=red, label="RooSpline1D
+frac_g0_WHM50Y2024_2024_CAT1_13TeV
+0.426979"];
+"gaus_g1_WHM50Y2024_2024_CAT1_13TeV" [ color=red, label="RooGaussian
+gaus_g1_WHM50Y2024_2024_CAT1_13TeV
+0.000000"];
+"mean_g1_WHM50Y2024_2024_CAT1_13TeV" [ color=red, label="RooFormulaVar
+mean_g1_WHM50Y2024_2024_CAT1_13TeV
+49.904494"];
+"dm_g1_WHM50Y2024_2024_CAT1_13TeV" [ color=red, label="RooSpline1D
+dm_g1_WHM50Y2024_2024_CAT1_13TeV
+-0.095506"];
+"sigma_g1_WHM50Y2024_2024_CAT1_13TeV" [ color=red, label="RooFormulaVar
+sigma_g1_WHM50Y2024_2024_CAT1_13TeV
+1.393403"];
+"sigma_fit_g1_WHM50Y2024_2024_CAT1_13TeV" [ color=red, label="RooSpline1D
+sigma_fit_g1_WHM50Y2024_2024_CAT1_13TeV
+1.393403"];
+"hggpdfsmrel_WHM50Y2024_2024_CAT1_13TeV_recursive_fraction_gaus_g1_WHM50Y2024_2024_CAT1_13TeV_2" [ color=red, label="RooRecursiveFraction
+hggpdfsmrel_WHM50Y2024_2024_CAT1_13TeV_recursive_fraction_gaus_g1_WHM50Y2024_2024_CAT1_13TeV_2
+0.387161"];
+"frac_g1_WHM50Y2024_2024_CAT1_13TeV" [ color=red, label="RooSpline1D
+frac_g1_WHM50Y2024_2024_CAT1_13TeV
+0.675649"];
+"gaus_g2_WHM50Y2024_2024_CAT1_13TeV" [ color=red, label="RooGaussian
+gaus_g2_WHM50Y2024_2024_CAT1_13TeV
+0.000000"];
+"mean_g2_WHM50Y2024_2024_CAT1_13TeV" [ color=red, label="RooFormulaVar
+mean_g2_WHM50Y2024_2024_CAT1_13TeV
+48.490230"];
+"dm_g2_WHM50Y2024_2024_CAT1_13TeV" [ color=red, label="RooSpline1D
+dm_g2_WHM50Y2024_2024_CAT1_13TeV
+-1.509770"];
+"sigma_g2_WHM50Y2024_2024_CAT1_13TeV" [ color=red, label="RooFormulaVar
+sigma_g2_WHM50Y2024_2024_CAT1_13TeV
+1.946636"];
+"sigma_fit_g2_WHM50Y2024_2024_CAT1_13TeV" [ color=red, label="RooSpline1D
+sigma_fit_g2_WHM50Y2024_2024_CAT1_13TeV
+1.946636"];
+"hggpdfsmrel_WHM50Y2024_2024_CAT1_13TeV_recursive_fraction_gaus_g2_WHM50Y2024_2024_CAT1_13TeV_3" [ color=red, label="RooRecursiveFraction
+hggpdfsmrel_WHM50Y2024_2024_CAT1_13TeV_recursive_fraction_gaus_g2_WHM50Y2024_2024_CAT1_13TeV_3
+0.121730"];
+"frac_g2_WHM50Y2024_2024_CAT1_13TeV" [ color=red, label="RooSpline1D
+frac_g2_WHM50Y2024_2024_CAT1_13TeV
+0.654956"];
+"gaus_g3_WHM50Y2024_2024_CAT1_13TeV" [ color=red, label="RooGaussian
+gaus_g3_WHM50Y2024_2024_CAT1_13TeV
+0.021819"];
+"mean_g3_WHM50Y2024_2024_CAT1_13TeV" [ color=red, label="RooFormulaVar
+mean_g3_WHM50Y2024_2024_CAT1_13TeV
+50.805208"];
+"dm_g3_WHM50Y2024_2024_CAT1_13TeV" [ color=red, label="RooSpline1D
+dm_g3_WHM50Y2024_2024_CAT1_13TeV
+0.805208"];
+"sigma_g3_WHM50Y2024_2024_CAT1_13TeV" [ color=red, label="RooFormulaVar
+sigma_g3_WHM50Y2024_2024_CAT1_13TeV
+6.849513"];
+"sigma_fit_g3_WHM50Y2024_2024_CAT1_13TeV" [ color=red, label="RooSpline1D
+sigma_fit_g3_WHM50Y2024_2024_CAT1_13TeV
+6.849513"];
+"hggpdfsmrel_WHM50Y2024_2024_CAT1_13TeV_recursive_fraction_gaus_g3_WHM50Y2024_2024_CAT1_13TeV_4" [ color=red, label="RooRecursiveFraction
+hggpdfsmrel_WHM50Y2024_2024_CAT1_13TeV_recursive_fraction_gaus_g3_WHM50Y2024_2024_CAT1_13TeV_4
+0.023922"];
+"frac_g3_WHM50Y2024_2024_CAT1_13TeV" [ color=red, label="RooSpline1D
+frac_g3_WHM50Y2024_2024_CAT1_13TeV
+0.373024"];
+"gaus_g4_WHM50Y2024_2024_CAT1_13TeV" [ color=red, label="RooGaussian
+gaus_g4_WHM50Y2024_2024_CAT1_13TeV
+0.000048"];
+"mean_g4_WHM50Y2024_2024_CAT1_13TeV" [ color=red, label="RooFormulaVar
+mean_g4_WHM50Y2024_2024_CAT1_13TeV
+48.577040"];
+"dm_g4_WHM50Y2024_2024_CAT1_13TeV" [ color=red, label="RooSpline1D
+dm_g4_WHM50Y2024_2024_CAT1_13TeV
+-1.422960"];
+"sigma_g4_WHM50Y2024_2024_CAT1_13TeV" [ color=red, label="RooFormulaVar
+sigma_g4_WHM50Y2024_2024_CAT1_13TeV
+4.747403"];
+"sigma_fit_g4_WHM50Y2024_2024_CAT1_13TeV" [ color=red, label="RooSpline1D
+sigma_fit_g4_WHM50Y2024_2024_CAT1_13TeV
+4.747403"];
+"hggpdfsmrel_WHM50Y2024_2024_CAT1_13TeV_recursive_fraction_gaus_g4_WHM50Y2024_2024_CAT1_13TeV_5" [ color=red, label="RooRecursiveFraction
+hggpdfsmrel_WHM50Y2024_2024_CAT1_13TeV_recursive_fraction_gaus_g4_WHM50Y2024_2024_CAT1_13TeV_5
+0.040208"];
+"n_exp_final_binCAT1_proc_WHM50Y2024_2024_hgg" [ color=red, label="RooProduct
+n_exp_final_binCAT1_proc_WHM50Y2024_2024_hgg
+0.000000"];
+"n_exp_binCAT1_proc_WHM50Y2024_2024_hgg" [ color=red, label="ProcessNormalization
+n_exp_binCAT1_proc_WHM50Y2024_2024_hgg
+0.000000"];
+"r" [ color=blue, label="RooRealVar
+r
+0.000000"];
+"shapeSig_WHM50Y2024_2024_hgg_CAT1__norm" [ color=red, label="RooFormulaVar
+shapeSig_WHM50Y2024_2024_hgg_CAT1__norm
+0.008084"];
+"fxs_WHM50Y2024_13TeV" [ color=red, label="RooSpline1D
+fxs_WHM50Y2024_13TeV
+1.457000"];
+"fbr_13TeV" [ color=red, label="RooSpline1D
+fbr_13TeV
+1.000000"];
+"fea_WHM50Y2024_2024_CAT1_13TeV" [ color=red, label="RooSpline1D
+fea_WHM50Y2024_2024_CAT1_13TeV
+0.005548"];
+"rate_WHM50Y2024_2024_CAT1_13TeV" [ color=red, label="RooFormulaVar
+rate_WHM50Y2024_2024_CAT1_13TeV
+1.000000"];
+"const_WHM50Y2024_2024_CAT1_13TeV_rate_ScaleEEZmmg_2024" [ color=red, label="RooConstVar
+const_WHM50Y2024_2024_CAT1_13TeV_rate_ScaleEEZmmg_2024
+0.000893"];
+"const_WHM50Y2024_2024_CAT1_13TeV_rate_FNUF_2024" [ color=red, label="RooConstVar
+const_WHM50Y2024_2024_CAT1_13TeV_rate_FNUF_2024
+0.001559"];
+"const_WHM50Y2024_2024_CAT1_13TeV_rate_Material_2024" [ color=red, label="RooConstVar
+const_WHM50Y2024_2024_CAT1_13TeV_rate_Material_2024
+0.001204"];
+"const_WHM50Y2024_2024_CAT1_13TeV_rate_Smearing_2024" [ color=red, label="RooConstVar
+const_WHM50Y2024_2024_CAT1_13TeV_rate_Smearing_2024
+0.000811"];
+"shapeBkg_bkg_mass_CAT1" [ color=red, label="RooMultiPdf
+shapeBkg_bkg_mass_CAT1
+0.297178"];
+"pdfindex_AllData_125_13TeV_CAT1_2024_13TeV" [ color=blue, label="RooCategory
+pdfindex_AllData_125_13TeV_CAT1_2024_13TeV"];
+"env_pdf_0_2024_13TeV_bern2" [ color=red, label="RooBernsteinFast<2>
+env_pdf_0_2024_13TeV_bern2
+0.297178"];
+"env_pdf_0_2024_13TeV_bern2_p0_sq" [ color=red, label="RooFormulaVar
+env_pdf_0_2024_13TeV_bern2_p0_sq
+2.384080"];
+"env_pdf_0_2024_13TeV_bern2_p0" [ color=blue, label="RooRealVar
+env_pdf_0_2024_13TeV_bern2_p0
+1.544047"];
+"env_pdf_0_2024_13TeV_bern2_p1_sq" [ color=red, label="RooFormulaVar
+env_pdf_0_2024_13TeV_bern2_p1_sq
+0.279702"];
+"env_pdf_0_2024_13TeV_bern2_p1" [ color=blue, label="RooRealVar
+env_pdf_0_2024_13TeV_bern2_p1
+0.528869"];
+"constenv_pdf_0_2024_13TeV_bern2" [ color=red, label="RooConstVar
+constenv_pdf_0_2024_13TeV_bern2
+3.000000"];
+"env_pdf_0_2024_13TeV_exp1" [ color=red, label="RooAddPdf
+env_pdf_0_2024_13TeV_exp1
+0.494916"];
+"env_pdf_0_2024_13TeV_exp1_e1" [ color=red, label="RooExponential
+env_pdf_0_2024_13TeV_exp1_e1
+0.494916"];
+"env_pdf_0_2024_13TeV_exp1_p1" [ color=blue, label="RooRealVar
+env_pdf_0_2024_13TeV_exp1_p1
+-0.010084"];
+"constenv_pdf_0_2024_13TeV_exp1" [ color=red, label="RooConstVar
+constenv_pdf_0_2024_13TeV_exp1
+2.000000"];
+"env_pdf_0_2024_13TeV_pow1" [ color=red, label="RooAddPdf
+env_pdf_0_2024_13TeV_pow1
+0.379275"];
+"env_pdf_0_2024_13TeV_pow1_e1" [ color=red, label="RooPower
+env_pdf_0_2024_13TeV_pow1_e1
+0.379275"];
+"env_pdf_0_2024_13TeV_pow1_p1" [ color=blue, label="RooRealVar
+env_pdf_0_2024_13TeV_pow1_p1
+-0.228389"];
+"constenv_pdf_0_2024_13TeV_pow1" [ color=red, label="RooConstVar
+constenv_pdf_0_2024_13TeV_pow1
+2.000000"];
+"n_exp_final_binCAT1_proc_bkg_mass" [ color=red, label="RooProduct
+n_exp_final_binCAT1_proc_bkg_mass
+96.959520"];
+"n_exp_binCAT1_proc_bkg_mass" [ color=blue, label="RooRealVar
+n_exp_binCAT1_proc_bkg_mass
+1.000000"];
+"shapeBkg_bkg_mass_CAT1__norm" [ color=blue, label="RooRealVar
+shapeBkg_bkg_mass_CAT1__norm
+96.959520"];
+"pdfbins_binCAT1" [ color=red, label="RooProdPdf
+pdfbins_binCAT1
+1.000000"];
+"fbr_13TeV" -> "MH";
+"CMS_hgg_PileupWeight_Pdf" -> "1";
+"CMS_hgg_PileupWeight_Pdf" -> "CMS_hgg_PileupWeight";
+"CMS_hgg_PileupWeight_Pdf" -> "CMS_hgg_PileupWeight_In";
+"CMS_hgg_nuisance_NonLinearity_Pdf" -> "0.002";
+"CMS_hgg_nuisance_NonLinearity_Pdf" -> "CMS_hgg_nuisance_NonLinearity";
+"CMS_hgg_nuisance_NonLinearity_Pdf" -> "CMS_hgg_nuisance_NonLinearity_In";
+"CMS_hgg_nuisance_ScaleEBZmmg_2024_Pdf" -> "1";
+"CMS_hgg_nuisance_ScaleEBZmmg_2024_Pdf" -> "CMS_hgg_nuisance_ScaleEBZmmg_2024";
+"CMS_hgg_nuisance_ScaleEBZmmg_2024_Pdf" -> "CMS_hgg_nuisance_ScaleEBZmmg_2024_In";
+"pdf_binCAT1" -> "CMS_hgg_PileupWeight_Pdf";
+"pdf_binCAT1" -> "CMS_hgg_nuisance_NonLinearity_Pdf";
+"pdf_binCAT1" -> "CMS_hgg_nuisance_ScaleEBZmmg_2024_Pdf";
+"pdf_binCAT1" -> "MCStat_2024_CAT1_Pdf";
+"pdf_binCAT1" -> "CMS_hgg_nuisance_Geant4_Pdf";
+"pdf_binCAT1" -> "lumi_13p6TeV_2022_Pdf";
+"pdf_binCAT1" -> "CMS_hgg_nuisance_ScaleEEZmmg_2024_Pdf";
+"pdf_binCAT1" -> "CMS_hgg_nuisance_Smearing_2024_Pdf";
+"pdf_binCAT1" -> "CMS_hgg_nuisance_FNUF_2024_Pdf";
+"pdf_binCAT1" -> "CMS_hgg_nuisance_Material_2024_Pdf";
+"pdf_binCAT1" -> "pdf_binCAT1_nuis";
+"pdf_binCAT1" -> "pdfbins_binCAT1";
+"n_exp_binCAT1_proc_WHM50Y2024_2024_hgg" -> "CMS_hgg_PileupWeight";
+"n_exp_binCAT1_proc_WHM50Y2024_2024_hgg" -> "MCStat_2024_CAT1";
+"n_exp_binCAT1_proc_WHM50Y2024_2024_hgg" -> "lumi_13p6TeV_2022";
+"n_exp_binCAT1_proc_WHM50Y2024_2024_hgg" -> "r";
+"MCStat_2024_CAT1_Pdf" -> "1";
+"MCStat_2024_CAT1_Pdf" -> "MCStat_2024_CAT1";
+"MCStat_2024_CAT1_Pdf" -> "MCStat_2024_CAT1_In";
+"mean_g0_WHM50Y2024_2024_CAT1_13TeV" -> "const_WHM50Y2024_2024_CAT1_13TeV_mean_ScaleEBZmmg_2024";
+"mean_g0_WHM50Y2024_2024_CAT1_13TeV" -> "const_WHM50Y2024_2024_CAT1_13TeV_mean_ScaleEEZmmg_2024";
+"mean_g0_WHM50Y2024_2024_CAT1_13TeV" -> "const_WHM50Y2024_2024_CAT1_13TeV_mean_FNUF_2024";
+"mean_g0_WHM50Y2024_2024_CAT1_13TeV" -> "dm_g0_WHM50Y2024_2024_CAT1_13TeV";
+"mean_g0_WHM50Y2024_2024_CAT1_13TeV" -> "CMS_hgg_nuisance_NonLinearity";
+"mean_g0_WHM50Y2024_2024_CAT1_13TeV" -> "CMS_hgg_nuisance_ScaleEBZmmg_2024";
+"mean_g0_WHM50Y2024_2024_CAT1_13TeV" -> "MH";
+"mean_g0_WHM50Y2024_2024_CAT1_13TeV" -> "CMS_hgg_nuisance_Smearing_2024";
+"mean_g0_WHM50Y2024_2024_CAT1_13TeV" -> "CMS_hgg_nuisance_Geant4";
+"mean_g0_WHM50Y2024_2024_CAT1_13TeV" -> "CMS_hgg_nuisance_ScaleEEZmmg_2024";
+"mean_g0_WHM50Y2024_2024_CAT1_13TeV" -> "CMS_hgg_nuisance_FNUF_2024";
+"mean_g0_WHM50Y2024_2024_CAT1_13TeV" -> "const_WHM50Y2024_2024_CAT1_13TeV_mean_Material_2024";
+"mean_g0_WHM50Y2024_2024_CAT1_13TeV" -> "CMS_hgg_nuisance_Material_2024";
+"mean_g0_WHM50Y2024_2024_CAT1_13TeV" -> "const_WHM50Y2024_2024_CAT1_13TeV_mean_Smearing_2024";
+"CMS_hgg_nuisance_Geant4_Pdf" -> "CMS_hgg_nuisance_Geant4_In";
+"CMS_hgg_nuisance_Geant4_Pdf" -> "0.0005";
+"CMS_hgg_nuisance_Geant4_Pdf" -> "CMS_hgg_nuisance_Geant4";
+"mean_g2_WHM50Y2024_2024_CAT1_13TeV" -> "dm_g2_WHM50Y2024_2024_CAT1_13TeV";
+"mean_g2_WHM50Y2024_2024_CAT1_13TeV" -> "const_WHM50Y2024_2024_CAT1_13TeV_mean_ScaleEBZmmg_2024";
+"mean_g2_WHM50Y2024_2024_CAT1_13TeV" -> "const_WHM50Y2024_2024_CAT1_13TeV_mean_ScaleEEZmmg_2024";
+"mean_g2_WHM50Y2024_2024_CAT1_13TeV" -> "const_WHM50Y2024_2024_CAT1_13TeV_mean_FNUF_2024";
+"mean_g2_WHM50Y2024_2024_CAT1_13TeV" -> "CMS_hgg_nuisance_NonLinearity";
+"mean_g2_WHM50Y2024_2024_CAT1_13TeV" -> "CMS_hgg_nuisance_ScaleEBZmmg_2024";
+"mean_g2_WHM50Y2024_2024_CAT1_13TeV" -> "MH";
+"mean_g2_WHM50Y2024_2024_CAT1_13TeV" -> "CMS_hgg_nuisance_Smearing_2024";
+"mean_g2_WHM50Y2024_2024_CAT1_13TeV" -> "CMS_hgg_nuisance_Geant4";
+"mean_g2_WHM50Y2024_2024_CAT1_13TeV" -> "CMS_hgg_nuisance_ScaleEEZmmg_2024";
+"mean_g2_WHM50Y2024_2024_CAT1_13TeV" -> "CMS_hgg_nuisance_FNUF_2024";
+"mean_g2_WHM50Y2024_2024_CAT1_13TeV" -> "const_WHM50Y2024_2024_CAT1_13TeV_mean_Material_2024";
+"mean_g2_WHM50Y2024_2024_CAT1_13TeV" -> "CMS_hgg_nuisance_Material_2024";
+"mean_g2_WHM50Y2024_2024_CAT1_13TeV" -> "const_WHM50Y2024_2024_CAT1_13TeV_mean_Smearing_2024";
+"dm_g2_WHM50Y2024_2024_CAT1_13TeV" -> "MH";
+"mean_g3_WHM50Y2024_2024_CAT1_13TeV" -> "const_WHM50Y2024_2024_CAT1_13TeV_mean_ScaleEBZmmg_2024";
+"mean_g3_WHM50Y2024_2024_CAT1_13TeV" -> "dm_g3_WHM50Y2024_2024_CAT1_13TeV";
+"mean_g3_WHM50Y2024_2024_CAT1_13TeV" -> "const_WHM50Y2024_2024_CAT1_13TeV_mean_ScaleEEZmmg_2024";
+"mean_g3_WHM50Y2024_2024_CAT1_13TeV" -> "const_WHM50Y2024_2024_CAT1_13TeV_mean_FNUF_2024";
+"mean_g3_WHM50Y2024_2024_CAT1_13TeV" -> "CMS_hgg_nuisance_NonLinearity";
+"mean_g3_WHM50Y2024_2024_CAT1_13TeV" -> "CMS_hgg_nuisance_ScaleEBZmmg_2024";
+"mean_g3_WHM50Y2024_2024_CAT1_13TeV" -> "MH";
+"mean_g3_WHM50Y2024_2024_CAT1_13TeV" -> "CMS_hgg_nuisance_Smearing_2024";
+"mean_g3_WHM50Y2024_2024_CAT1_13TeV" -> "CMS_hgg_nuisance_Geant4";
+"mean_g3_WHM50Y2024_2024_CAT1_13TeV" -> "CMS_hgg_nuisance_ScaleEEZmmg_2024";
+"mean_g3_WHM50Y2024_2024_CAT1_13TeV" -> "CMS_hgg_nuisance_FNUF_2024";
+"mean_g3_WHM50Y2024_2024_CAT1_13TeV" -> "const_WHM50Y2024_2024_CAT1_13TeV_mean_Material_2024";
+"mean_g3_WHM50Y2024_2024_CAT1_13TeV" -> "CMS_hgg_nuisance_Material_2024";
+"mean_g3_WHM50Y2024_2024_CAT1_13TeV" -> "const_WHM50Y2024_2024_CAT1_13TeV_mean_Smearing_2024";
+"dm_g3_WHM50Y2024_2024_CAT1_13TeV" -> "MH";
+"mean_g4_WHM50Y2024_2024_CAT1_13TeV" -> "const_WHM50Y2024_2024_CAT1_13TeV_mean_ScaleEBZmmg_2024";
+"mean_g4_WHM50Y2024_2024_CAT1_13TeV" -> "const_WHM50Y2024_2024_CAT1_13TeV_mean_ScaleEEZmmg_2024";
+"mean_g4_WHM50Y2024_2024_CAT1_13TeV" -> "const_WHM50Y2024_2024_CAT1_13TeV_mean_FNUF_2024";
+"mean_g4_WHM50Y2024_2024_CAT1_13TeV" -> "CMS_hgg_nuisance_NonLinearity";
+"mean_g4_WHM50Y2024_2024_CAT1_13TeV" -> "CMS_hgg_nuisance_ScaleEBZmmg_2024";
+"mean_g4_WHM50Y2024_2024_CAT1_13TeV" -> "MH";
+"mean_g4_WHM50Y2024_2024_CAT1_13TeV" -> "CMS_hgg_nuisance_Smearing_2024";
+"mean_g4_WHM50Y2024_2024_CAT1_13TeV" -> "CMS_hgg_nuisance_Geant4";
+"mean_g4_WHM50Y2024_2024_CAT1_13TeV" -> "CMS_hgg_nuisance_ScaleEEZmmg_2024";
+"mean_g4_WHM50Y2024_2024_CAT1_13TeV" -> "CMS_hgg_nuisance_FNUF_2024";
+"mean_g4_WHM50Y2024_2024_CAT1_13TeV" -> "dm_g4_WHM50Y2024_2024_CAT1_13TeV";
+"mean_g4_WHM50Y2024_2024_CAT1_13TeV" -> "const_WHM50Y2024_2024_CAT1_13TeV_mean_Material_2024";
+"mean_g4_WHM50Y2024_2024_CAT1_13TeV" -> "CMS_hgg_nuisance_Material_2024";
+"mean_g4_WHM50Y2024_2024_CAT1_13TeV" -> "const_WHM50Y2024_2024_CAT1_13TeV_mean_Smearing_2024";
+"lumi_13p6TeV_2022_Pdf" -> "1";
+"lumi_13p6TeV_2022_Pdf" -> "lumi_13p6TeV_2022";
+"lumi_13p6TeV_2022_Pdf" -> "lumi_13p6TeV_2022_In";
+"CMS_hgg_nuisance_ScaleEEZmmg_2024_Pdf" -> "1";
+"CMS_hgg_nuisance_ScaleEEZmmg_2024_Pdf" -> "CMS_hgg_nuisance_ScaleEEZmmg_2024_In";
+"CMS_hgg_nuisance_ScaleEEZmmg_2024_Pdf" -> "CMS_hgg_nuisance_ScaleEEZmmg_2024";
+"dm_g0_WHM50Y2024_2024_CAT1_13TeV" -> "MH";
+"fxs_WHM50Y2024_13TeV" -> "MH";
+"sigma_fit_g1_WHM50Y2024_2024_CAT1_13TeV" -> "MH";
+"sigma_g0_WHM50Y2024_2024_CAT1_13TeV" -> "CMS_hgg_nuisance_ScaleEBZmmg_2024";
+"sigma_g0_WHM50Y2024_2024_CAT1_13TeV" -> "sigma_fit_g0_WHM50Y2024_2024_CAT1_13TeV";
+"sigma_g0_WHM50Y2024_2024_CAT1_13TeV" -> "const_WHM50Y2024_2024_CAT1_13TeV_sigma_ScaleEBZmmg_2024";
+"sigma_g0_WHM50Y2024_2024_CAT1_13TeV" -> "const_WHM50Y2024_2024_CAT1_13TeV_sigma_ScaleEEZmmg_2024";
+"sigma_g0_WHM50Y2024_2024_CAT1_13TeV" -> "CMS_hgg_nuisance_Smearing_2024";
+"sigma_g0_WHM50Y2024_2024_CAT1_13TeV" -> "CMS_hgg_nuisance_ScaleEEZmmg_2024";
+"sigma_g0_WHM50Y2024_2024_CAT1_13TeV" -> "CMS_hgg_nuisance_FNUF_2024";
+"sigma_g0_WHM50Y2024_2024_CAT1_13TeV" -> "CMS_hgg_nuisance_Material_2024";
+"sigma_g0_WHM50Y2024_2024_CAT1_13TeV" -> "const_WHM50Y2024_2024_CAT1_13TeV_sigma_FNUF_2024";
+"sigma_g0_WHM50Y2024_2024_CAT1_13TeV" -> "const_WHM50Y2024_2024_CAT1_13TeV_sigma_Material_2024";
+"sigma_g0_WHM50Y2024_2024_CAT1_13TeV" -> "const_WHM50Y2024_2024_CAT1_13TeV_sigma_Smearing_2024";
+"sigma_fit_g0_WHM50Y2024_2024_CAT1_13TeV" -> "MH";
+"sigma_g1_WHM50Y2024_2024_CAT1_13TeV" -> "sigma_fit_g1_WHM50Y2024_2024_CAT1_13TeV";
+"sigma_g1_WHM50Y2024_2024_CAT1_13TeV" -> "CMS_hgg_nuisance_ScaleEBZmmg_2024";
+"sigma_g1_WHM50Y2024_2024_CAT1_13TeV" -> "const_WHM50Y2024_2024_CAT1_13TeV_sigma_ScaleEBZmmg_2024";
+"sigma_g1_WHM50Y2024_2024_CAT1_13TeV" -> "const_WHM50Y2024_2024_CAT1_13TeV_sigma_ScaleEEZmmg_2024";
+"sigma_g1_WHM50Y2024_2024_CAT1_13TeV" -> "CMS_hgg_nuisance_Smearing_2024";
+"sigma_g1_WHM50Y2024_2024_CAT1_13TeV" -> "CMS_hgg_nuisance_ScaleEEZmmg_2024";
+"sigma_g1_WHM50Y2024_2024_CAT1_13TeV" -> "CMS_hgg_nuisance_FNUF_2024";
+"sigma_g1_WHM50Y2024_2024_CAT1_13TeV" -> "CMS_hgg_nuisance_Material_2024";
+"sigma_g1_WHM50Y2024_2024_CAT1_13TeV" -> "const_WHM50Y2024_2024_CAT1_13TeV_sigma_FNUF_2024";
+"sigma_g1_WHM50Y2024_2024_CAT1_13TeV" -> "const_WHM50Y2024_2024_CAT1_13TeV_sigma_Material_2024";
+"sigma_g1_WHM50Y2024_2024_CAT1_13TeV" -> "const_WHM50Y2024_2024_CAT1_13TeV_sigma_Smearing_2024";
+"sigma_g2_WHM50Y2024_2024_CAT1_13TeV" -> "CMS_hgg_nuisance_ScaleEBZmmg_2024";
+"sigma_g2_WHM50Y2024_2024_CAT1_13TeV" -> "const_WHM50Y2024_2024_CAT1_13TeV_sigma_ScaleEBZmmg_2024";
+"sigma_g2_WHM50Y2024_2024_CAT1_13TeV" -> "const_WHM50Y2024_2024_CAT1_13TeV_sigma_ScaleEEZmmg_2024";
+"sigma_g2_WHM50Y2024_2024_CAT1_13TeV" -> "sigma_fit_g2_WHM50Y2024_2024_CAT1_13TeV";
+"sigma_g2_WHM50Y2024_2024_CAT1_13TeV" -> "CMS_hgg_nuisance_Smearing_2024";
+"sigma_g2_WHM50Y2024_2024_CAT1_13TeV" -> "CMS_hgg_nuisance_ScaleEEZmmg_2024";
+"sigma_g2_WHM50Y2024_2024_CAT1_13TeV" -> "CMS_hgg_nuisance_FNUF_2024";
+"sigma_g2_WHM50Y2024_2024_CAT1_13TeV" -> "CMS_hgg_nuisance_Material_2024";
+"sigma_g2_WHM50Y2024_2024_CAT1_13TeV" -> "const_WHM50Y2024_2024_CAT1_13TeV_sigma_FNUF_2024";
+"sigma_g2_WHM50Y2024_2024_CAT1_13TeV" -> "const_WHM50Y2024_2024_CAT1_13TeV_sigma_Material_2024";
+"sigma_g2_WHM50Y2024_2024_CAT1_13TeV" -> "const_WHM50Y2024_2024_CAT1_13TeV_sigma_Smearing_2024";
+"sigma_fit_g2_WHM50Y2024_2024_CAT1_13TeV" -> "MH";
+"fea_WHM50Y2024_2024_CAT1_13TeV" -> "MH";
+"CMS_hgg_nuisance_Smearing_2024_Pdf" -> "1";
+"CMS_hgg_nuisance_Smearing_2024_Pdf" -> "CMS_hgg_nuisance_Smearing_2024";
+"CMS_hgg_nuisance_Smearing_2024_Pdf" -> "CMS_hgg_nuisance_Smearing_2024_In";
+"mean_g1_WHM50Y2024_2024_CAT1_13TeV" -> "const_WHM50Y2024_2024_CAT1_13TeV_mean_ScaleEBZmmg_2024";
+"mean_g1_WHM50Y2024_2024_CAT1_13TeV" -> "const_WHM50Y2024_2024_CAT1_13TeV_mean_ScaleEEZmmg_2024";
+"mean_g1_WHM50Y2024_2024_CAT1_13TeV" -> "const_WHM50Y2024_2024_CAT1_13TeV_mean_FNUF_2024";
+"mean_g1_WHM50Y2024_2024_CAT1_13TeV" -> "CMS_hgg_nuisance_NonLinearity";
+"mean_g1_WHM50Y2024_2024_CAT1_13TeV" -> "CMS_hgg_nuisance_ScaleEBZmmg_2024";
+"mean_g1_WHM50Y2024_2024_CAT1_13TeV" -> "MH";
+"mean_g1_WHM50Y2024_2024_CAT1_13TeV" -> "CMS_hgg_nuisance_Smearing_2024";
+"mean_g1_WHM50Y2024_2024_CAT1_13TeV" -> "dm_g1_WHM50Y2024_2024_CAT1_13TeV";
+"mean_g1_WHM50Y2024_2024_CAT1_13TeV" -> "CMS_hgg_nuisance_Geant4";
+"mean_g1_WHM50Y2024_2024_CAT1_13TeV" -> "CMS_hgg_nuisance_ScaleEEZmmg_2024";
+"mean_g1_WHM50Y2024_2024_CAT1_13TeV" -> "CMS_hgg_nuisance_FNUF_2024";
+"mean_g1_WHM50Y2024_2024_CAT1_13TeV" -> "const_WHM50Y2024_2024_CAT1_13TeV_mean_Material_2024";
+"mean_g1_WHM50Y2024_2024_CAT1_13TeV" -> "CMS_hgg_nuisance_Material_2024";
+"mean_g1_WHM50Y2024_2024_CAT1_13TeV" -> "const_WHM50Y2024_2024_CAT1_13TeV_mean_Smearing_2024";
+"dm_g1_WHM50Y2024_2024_CAT1_13TeV" -> "MH";
+"shapeSig_WHM50Y2024_2024_hgg_CAT1__norm" -> "fbr_13TeV";
+"shapeSig_WHM50Y2024_2024_hgg_CAT1__norm" -> "fxs_WHM50Y2024_13TeV";
+"shapeSig_WHM50Y2024_2024_hgg_CAT1__norm" -> "fea_WHM50Y2024_2024_CAT1_13TeV";
+"shapeSig_WHM50Y2024_2024_hgg_CAT1__norm" -> "rate_WHM50Y2024_2024_CAT1_13TeV";
+"rate_WHM50Y2024_2024_CAT1_13TeV" -> "CMS_hgg_nuisance_Smearing_2024";
+"rate_WHM50Y2024_2024_CAT1_13TeV" -> "CMS_hgg_nuisance_ScaleEEZmmg_2024";
+"rate_WHM50Y2024_2024_CAT1_13TeV" -> "const_WHM50Y2024_2024_CAT1_13TeV_rate_ScaleEEZmmg_2024";
+"rate_WHM50Y2024_2024_CAT1_13TeV" -> "const_WHM50Y2024_2024_CAT1_13TeV_rate_FNUF_2024";
+"rate_WHM50Y2024_2024_CAT1_13TeV" -> "CMS_hgg_nuisance_FNUF_2024";
+"rate_WHM50Y2024_2024_CAT1_13TeV" -> "CMS_hgg_nuisance_Material_2024";
+"rate_WHM50Y2024_2024_CAT1_13TeV" -> "const_WHM50Y2024_2024_CAT1_13TeV_rate_Material_2024";
+"rate_WHM50Y2024_2024_CAT1_13TeV" -> "const_WHM50Y2024_2024_CAT1_13TeV_rate_Smearing_2024";
+"CMS_hgg_nuisance_FNUF_2024_Pdf" -> "1";
+"CMS_hgg_nuisance_FNUF_2024_Pdf" -> "CMS_hgg_nuisance_FNUF_2024";
+"CMS_hgg_nuisance_FNUF_2024_Pdf" -> "CMS_hgg_nuisance_FNUF_2024_In";
+"dm_g4_WHM50Y2024_2024_CAT1_13TeV" -> "MH";
+"CMS_hgg_nuisance_Material_2024_Pdf" -> "1";
+"CMS_hgg_nuisance_Material_2024_Pdf" -> "CMS_hgg_nuisance_Material_2024";
+"CMS_hgg_nuisance_Material_2024_Pdf" -> "CMS_hgg_nuisance_Material_2024_In";
+"sigma_g3_WHM50Y2024_2024_CAT1_13TeV" -> "CMS_hgg_nuisance_ScaleEBZmmg_2024";
+"sigma_g3_WHM50Y2024_2024_CAT1_13TeV" -> "const_WHM50Y2024_2024_CAT1_13TeV_sigma_ScaleEBZmmg_2024";
+"sigma_g3_WHM50Y2024_2024_CAT1_13TeV" -> "const_WHM50Y2024_2024_CAT1_13TeV_sigma_ScaleEEZmmg_2024";
+"sigma_g3_WHM50Y2024_2024_CAT1_13TeV" -> "CMS_hgg_nuisance_Smearing_2024";
+"sigma_g3_WHM50Y2024_2024_CAT1_13TeV" -> "CMS_hgg_nuisance_ScaleEEZmmg_2024";
+"sigma_g3_WHM50Y2024_2024_CAT1_13TeV" -> "CMS_hgg_nuisance_FNUF_2024";
+"sigma_g3_WHM50Y2024_2024_CAT1_13TeV" -> "CMS_hgg_nuisance_Material_2024";
+"sigma_g3_WHM50Y2024_2024_CAT1_13TeV" -> "sigma_fit_g3_WHM50Y2024_2024_CAT1_13TeV";
+"sigma_g3_WHM50Y2024_2024_CAT1_13TeV" -> "const_WHM50Y2024_2024_CAT1_13TeV_sigma_FNUF_2024";
+"sigma_g3_WHM50Y2024_2024_CAT1_13TeV" -> "const_WHM50Y2024_2024_CAT1_13TeV_sigma_Material_2024";
+"sigma_g3_WHM50Y2024_2024_CAT1_13TeV" -> "const_WHM50Y2024_2024_CAT1_13TeV_sigma_Smearing_2024";
+"sigma_fit_g3_WHM50Y2024_2024_CAT1_13TeV" -> "MH";
+"sigma_g4_WHM50Y2024_2024_CAT1_13TeV" -> "CMS_hgg_nuisance_ScaleEBZmmg_2024";
+"sigma_g4_WHM50Y2024_2024_CAT1_13TeV" -> "const_WHM50Y2024_2024_CAT1_13TeV_sigma_ScaleEBZmmg_2024";
+"sigma_g4_WHM50Y2024_2024_CAT1_13TeV" -> "const_WHM50Y2024_2024_CAT1_13TeV_sigma_ScaleEEZmmg_2024";
+"sigma_g4_WHM50Y2024_2024_CAT1_13TeV" -> "CMS_hgg_nuisance_Smearing_2024";
+"sigma_g4_WHM50Y2024_2024_CAT1_13TeV" -> "CMS_hgg_nuisance_ScaleEEZmmg_2024";
+"sigma_g4_WHM50Y2024_2024_CAT1_13TeV" -> "CMS_hgg_nuisance_FNUF_2024";
+"sigma_g4_WHM50Y2024_2024_CAT1_13TeV" -> "CMS_hgg_nuisance_Material_2024";
+"sigma_g4_WHM50Y2024_2024_CAT1_13TeV" -> "const_WHM50Y2024_2024_CAT1_13TeV_sigma_FNUF_2024";
+"sigma_g4_WHM50Y2024_2024_CAT1_13TeV" -> "sigma_fit_g4_WHM50Y2024_2024_CAT1_13TeV";
+"sigma_g4_WHM50Y2024_2024_CAT1_13TeV" -> "const_WHM50Y2024_2024_CAT1_13TeV_sigma_Material_2024";
+"sigma_g4_WHM50Y2024_2024_CAT1_13TeV" -> "const_WHM50Y2024_2024_CAT1_13TeV_sigma_Smearing_2024";
+"sigma_fit_g4_WHM50Y2024_2024_CAT1_13TeV" -> "MH";
+"gaus_g4_WHM50Y2024_2024_CAT1_13TeV" -> "mean_g4_WHM50Y2024_2024_CAT1_13TeV";
+"gaus_g4_WHM50Y2024_2024_CAT1_13TeV" -> "sigma_g4_WHM50Y2024_2024_CAT1_13TeV";
+"gaus_g4_WHM50Y2024_2024_CAT1_13TeV" -> "CMS_hgg_mass";
+"gaus_g0_WHM50Y2024_2024_CAT1_13TeV" -> "mean_g0_WHM50Y2024_2024_CAT1_13TeV";
+"gaus_g0_WHM50Y2024_2024_CAT1_13TeV" -> "sigma_g0_WHM50Y2024_2024_CAT1_13TeV";
+"gaus_g0_WHM50Y2024_2024_CAT1_13TeV" -> "CMS_hgg_mass";
+"shapeSig_WHM50Y2024_2024_hgg_CAT1" -> "gaus_g4_WHM50Y2024_2024_CAT1_13TeV";
+"shapeSig_WHM50Y2024_2024_hgg_CAT1" -> "gaus_g0_WHM50Y2024_2024_CAT1_13TeV";
+"shapeSig_WHM50Y2024_2024_hgg_CAT1" -> "frac_g0_WHM50Y2024_2024_CAT1_13TeV";
+"shapeSig_WHM50Y2024_2024_hgg_CAT1" -> "hggpdfsmrel_WHM50Y2024_2024_CAT1_13TeV_recursive_fraction_gaus_g1_WHM50Y2024_2024_CAT1_13TeV_2";
+"shapeSig_WHM50Y2024_2024_hgg_CAT1" -> "hggpdfsmrel_WHM50Y2024_2024_CAT1_13TeV_recursive_fraction_gaus_g2_WHM50Y2024_2024_CAT1_13TeV_3";
+"shapeSig_WHM50Y2024_2024_hgg_CAT1" -> "hggpdfsmrel_WHM50Y2024_2024_CAT1_13TeV_recursive_fraction_gaus_g3_WHM50Y2024_2024_CAT1_13TeV_4";
+"shapeSig_WHM50Y2024_2024_hgg_CAT1" -> "hggpdfsmrel_WHM50Y2024_2024_CAT1_13TeV_recursive_fraction_gaus_g4_WHM50Y2024_2024_CAT1_13TeV_5";
+"shapeSig_WHM50Y2024_2024_hgg_CAT1" -> "gaus_g1_WHM50Y2024_2024_CAT1_13TeV";
+"shapeSig_WHM50Y2024_2024_hgg_CAT1" -> "gaus_g2_WHM50Y2024_2024_CAT1_13TeV";
+"shapeSig_WHM50Y2024_2024_hgg_CAT1" -> "gaus_g3_WHM50Y2024_2024_CAT1_13TeV";
+"frac_g0_WHM50Y2024_2024_CAT1_13TeV" -> "MH";
+"hggpdfsmrel_WHM50Y2024_2024_CAT1_13TeV_recursive_fraction_gaus_g1_WHM50Y2024_2024_CAT1_13TeV_2" -> "frac_g0_WHM50Y2024_2024_CAT1_13TeV";
+"hggpdfsmrel_WHM50Y2024_2024_CAT1_13TeV_recursive_fraction_gaus_g1_WHM50Y2024_2024_CAT1_13TeV_2" -> "frac_g1_WHM50Y2024_2024_CAT1_13TeV";
+"frac_g1_WHM50Y2024_2024_CAT1_13TeV" -> "MH";
+"hggpdfsmrel_WHM50Y2024_2024_CAT1_13TeV_recursive_fraction_gaus_g2_WHM50Y2024_2024_CAT1_13TeV_3" -> "frac_g0_WHM50Y2024_2024_CAT1_13TeV";
+"hggpdfsmrel_WHM50Y2024_2024_CAT1_13TeV_recursive_fraction_gaus_g2_WHM50Y2024_2024_CAT1_13TeV_3" -> "frac_g1_WHM50Y2024_2024_CAT1_13TeV";
+"hggpdfsmrel_WHM50Y2024_2024_CAT1_13TeV_recursive_fraction_gaus_g2_WHM50Y2024_2024_CAT1_13TeV_3" -> "frac_g2_WHM50Y2024_2024_CAT1_13TeV";
+"frac_g2_WHM50Y2024_2024_CAT1_13TeV" -> "MH";
+"hggpdfsmrel_WHM50Y2024_2024_CAT1_13TeV_recursive_fraction_gaus_g3_WHM50Y2024_2024_CAT1_13TeV_4" -> "frac_g0_WHM50Y2024_2024_CAT1_13TeV";
+"hggpdfsmrel_WHM50Y2024_2024_CAT1_13TeV_recursive_fraction_gaus_g3_WHM50Y2024_2024_CAT1_13TeV_4" -> "frac_g1_WHM50Y2024_2024_CAT1_13TeV";
+"hggpdfsmrel_WHM50Y2024_2024_CAT1_13TeV_recursive_fraction_gaus_g3_WHM50Y2024_2024_CAT1_13TeV_4" -> "frac_g2_WHM50Y2024_2024_CAT1_13TeV";
+"hggpdfsmrel_WHM50Y2024_2024_CAT1_13TeV_recursive_fraction_gaus_g3_WHM50Y2024_2024_CAT1_13TeV_4" -> "frac_g3_WHM50Y2024_2024_CAT1_13TeV";
+"frac_g3_WHM50Y2024_2024_CAT1_13TeV" -> "MH";
+"hggpdfsmrel_WHM50Y2024_2024_CAT1_13TeV_recursive_fraction_gaus_g4_WHM50Y2024_2024_CAT1_13TeV_5" -> "1";
+"hggpdfsmrel_WHM50Y2024_2024_CAT1_13TeV_recursive_fraction_gaus_g4_WHM50Y2024_2024_CAT1_13TeV_5" -> "frac_g0_WHM50Y2024_2024_CAT1_13TeV";
+"hggpdfsmrel_WHM50Y2024_2024_CAT1_13TeV_recursive_fraction_gaus_g4_WHM50Y2024_2024_CAT1_13TeV_5" -> "frac_g1_WHM50Y2024_2024_CAT1_13TeV";
+"hggpdfsmrel_WHM50Y2024_2024_CAT1_13TeV_recursive_fraction_gaus_g4_WHM50Y2024_2024_CAT1_13TeV_5" -> "frac_g2_WHM50Y2024_2024_CAT1_13TeV";
+"hggpdfsmrel_WHM50Y2024_2024_CAT1_13TeV_recursive_fraction_gaus_g4_WHM50Y2024_2024_CAT1_13TeV_5" -> "frac_g3_WHM50Y2024_2024_CAT1_13TeV";
+"gaus_g1_WHM50Y2024_2024_CAT1_13TeV" -> "sigma_g1_WHM50Y2024_2024_CAT1_13TeV";
+"gaus_g1_WHM50Y2024_2024_CAT1_13TeV" -> "mean_g1_WHM50Y2024_2024_CAT1_13TeV";
+"gaus_g1_WHM50Y2024_2024_CAT1_13TeV" -> "CMS_hgg_mass";
+"gaus_g2_WHM50Y2024_2024_CAT1_13TeV" -> "mean_g2_WHM50Y2024_2024_CAT1_13TeV";
+"gaus_g2_WHM50Y2024_2024_CAT1_13TeV" -> "sigma_g2_WHM50Y2024_2024_CAT1_13TeV";
+"gaus_g2_WHM50Y2024_2024_CAT1_13TeV" -> "CMS_hgg_mass";
+"gaus_g3_WHM50Y2024_2024_CAT1_13TeV" -> "mean_g3_WHM50Y2024_2024_CAT1_13TeV";
+"gaus_g3_WHM50Y2024_2024_CAT1_13TeV" -> "sigma_g3_WHM50Y2024_2024_CAT1_13TeV";
+"gaus_g3_WHM50Y2024_2024_CAT1_13TeV" -> "CMS_hgg_mass";
+"pdf_binCAT1_nuis" -> "shapeSig_WHM50Y2024_2024_hgg_CAT1";
+"pdf_binCAT1_nuis" -> "n_exp_final_binCAT1_proc_WHM50Y2024_2024_hgg";
+"pdf_binCAT1_nuis" -> "shapeBkg_bkg_mass_CAT1";
+"pdf_binCAT1_nuis" -> "n_exp_final_binCAT1_proc_bkg_mass";
+"n_exp_final_binCAT1_proc_WHM50Y2024_2024_hgg" -> "n_exp_binCAT1_proc_WHM50Y2024_2024_hgg";
+"n_exp_final_binCAT1_proc_WHM50Y2024_2024_hgg" -> "shapeSig_WHM50Y2024_2024_hgg_CAT1__norm";
+"shapeBkg_bkg_mass_CAT1" -> "pdfindex_AllData_125_13TeV_CAT1_2024_13TeV";
+"shapeBkg_bkg_mass_CAT1" -> "env_pdf_0_2024_13TeV_bern2";
+"shapeBkg_bkg_mass_CAT1" -> "constenv_pdf_0_2024_13TeV_bern2";
+"shapeBkg_bkg_mass_CAT1" -> "env_pdf_0_2024_13TeV_exp1";
+"shapeBkg_bkg_mass_CAT1" -> "constenv_pdf_0_2024_13TeV_exp1";
+"shapeBkg_bkg_mass_CAT1" -> "env_pdf_0_2024_13TeV_pow1";
+"shapeBkg_bkg_mass_CAT1" -> "constenv_pdf_0_2024_13TeV_pow1";
+"env_pdf_0_2024_13TeV_bern2" -> "CMS_hgg_mass";
+"env_pdf_0_2024_13TeV_bern2" -> "env_pdf_0_2024_13TeV_bern2_p0_sq";
+"env_pdf_0_2024_13TeV_bern2" -> "env_pdf_0_2024_13TeV_bern2_p1_sq";
+"env_pdf_0_2024_13TeV_bern2_p0_sq" -> "env_pdf_0_2024_13TeV_bern2_p0";
+"env_pdf_0_2024_13TeV_bern2_p1_sq" -> "env_pdf_0_2024_13TeV_bern2_p1";
+"env_pdf_0_2024_13TeV_exp1" -> "1";
+"env_pdf_0_2024_13TeV_exp1" -> "env_pdf_0_2024_13TeV_exp1_e1";
+"env_pdf_0_2024_13TeV_exp1_e1" -> "CMS_hgg_mass";
+"env_pdf_0_2024_13TeV_exp1_e1" -> "env_pdf_0_2024_13TeV_exp1_p1";
+"env_pdf_0_2024_13TeV_pow1" -> "1";
+"env_pdf_0_2024_13TeV_pow1" -> "env_pdf_0_2024_13TeV_pow1_e1";
+"env_pdf_0_2024_13TeV_pow1_e1" -> "CMS_hgg_mass";
+"env_pdf_0_2024_13TeV_pow1_e1" -> "env_pdf_0_2024_13TeV_pow1_p1";
+"n_exp_final_binCAT1_proc_bkg_mass" -> "n_exp_binCAT1_proc_bkg_mass";
+"n_exp_final_binCAT1_proc_bkg_mass" -> "shapeBkg_bkg_mass_CAT1__norm";
+}

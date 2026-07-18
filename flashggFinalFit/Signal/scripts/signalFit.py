@@ -173,6 +173,9 @@ print("Debug: Replacement dataset: ", datasetRVForFit[opt.MHNominal])
 # Check if nominal yield > threshold (or if +ve sum of weights). If not then use replacement proc x cat
 if( datasetRVForFit[opt.MHNominal].numEntries() < opt.replacementThreshold  )|( datasetRVForFit[opt.MHNominal].sumEntries() < 0. ):
   nominal_numEntries = datasetRVForFit[opt.MHNominal].numEntries()
+  print("opt.cat =", opt.cat)
+  print("procRVMap keys =", rMap["procRVMap"].keys())
+  print("catRVMap keys =", rMap["catRVMap"].keys())
   procReplacementFit, catReplacementFit = rMap['procRVMap'][opt.cat], rMap['catRVMap'][opt.cat]
   for mp in opt.massPoints.split(","):
     WSFileName = glob.glob("%s/output*M%s*%s.root"%(opt.inputWSDir,mp,procReplacementFit))[0]

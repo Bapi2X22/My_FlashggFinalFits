@@ -169,7 +169,7 @@ if opt.doMCStatUncertainty:
     print(" --> [ERROR] in writing MC stat uncertainty systematic. Leaving")
     leave()
 writeBreak(fdata)
-if not writePdfIndex(fdata,data,opt):
+if not writePdfIndex(fdata,data,opt, opt.mass):
   print(" --> [ERROR] in writing pdf indices. Leaving...")
   leave()
 fdata.close()

@@ -23,9 +23,11 @@ float lumiTextOffset   = 0.2;
 float cmsTextSize      = 0.8;
 float cmsTextOffset    = 0.1;  // only used in outOfFrame version
 
-float relPosX    = 0.045;
+// float relPosX    = 0.040;
+float relPosX    = 0.030;
 float relPosY    = 0.035;
 float relExtraDY = 1.2;
+float lumiRightOffset = 0.24;
 
 // ratio of "CMS" and extra text size
 float extraOverCmsTextSize  = 0.76;
@@ -33,7 +35,7 @@ float extraOverCmsTextSize  = 0.76;
 TString lumi_13TeV = "20.1 fb^{-1}";
 TString lumi_8TeV  = "19.7 fb^{-1}";
 TString lumi_7TeV  = "5.1 fb^{-1}";
-TString lumi_sqrtS = "";
+TString lumi_sqrtS = "109 fb^{-1}";
 
 bool drawLogo      = false;
 

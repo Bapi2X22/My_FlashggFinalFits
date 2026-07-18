@@ -32,7 +32,9 @@ globalReplacementMap['tutorial'] = od()
 # globalReplacementMap['tutorial']['catWV'] = "EBEB_highR9highR9"
 globalReplacementMap['tutorial']['procWV'] = "WHM40Y2018"
 globalReplacementMap['tutorial']['procWV'] = "WHM60Y2018"
-globalReplacementMap['tutorial']['catWV'] = "DiPho_pt"
+# globalReplacementMap['tutorial']['catWV'] = "DiPho_pt"
+globalReplacementMap['tutorial']['catWV'] = "CAT1"
+
 # For RIGHT VERTEX SCENARIO
 #  * default mapping is to use diagonal process from given category 
 #  * if few events in diagonal process then may need to change the category aswell (see catRVMap)
@@ -60,7 +62,8 @@ globalReplacementMap["tutorial"]["catRVMap"]["EEEB_highR9highR9"] = "EEEB_highR9
 globalReplacementMap["tutorial"]["catRVMap"]["EEEB_highR9lowR9"] = "EEEB_highR9lowR9"
 globalReplacementMap["tutorial"]["catRVMap"]["EEEB_lowR9highR9"] = "EEEB_lowR9highR9"
 globalReplacementMap["tutorial"]["catRVMap"]["EEEE_incl"] = "EEEE_incl"
-globalReplacementMap["tutorial"]["catRVMap"]["DiPho_pt"] = "DiPho_pt"
+# globalReplacementMap["tutorial"]["catRVMap"]["DiPho_pt"] = "DiPho_pt"
+globalReplacementMap["tutorial"]["catRVMap"]["CAT1"] = "CAT1"
 
 
 # STXS analysis

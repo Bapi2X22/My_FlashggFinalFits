@@ -231,10 +231,10 @@ def writeMCStatUncertainty(f,d,options):
   return True
 
 
-def writePdfIndex(f,d,options):
+def writePdfIndex(f,d,options, mass):
   f.write("\n")
   for cat in d[~d['cat'].str.contains("NOTAG")].cat.unique(): 
-    indexStr = "pdfindex_%s_13TeV"%cat
+    indexStr = "pdfindex_AllData_125_13TeV_M%s_2024_13TeV"%mass
     f.write("%-55s  discrete\n"%indexStr)
   return True
 

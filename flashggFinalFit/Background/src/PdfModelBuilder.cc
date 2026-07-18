@@ -223,12 +223,32 @@ RooAbsPdf* PdfModelBuilder::getExponential(string prefix, int order){
 
 }
 
-RooAbsPdf* PdfModelBuilder::getPowerLawSingle(string prefix, int order){
+RooAbsPdf* PdfModelBuilder::getPowerLawSingle(string prefix, int order, string fCat){
   
-  if (order%2==0){
+  if (order%2==0 && order>1){
     cerr << "ERROR -- addPowerLaw -- only odd number of params allowed" << endl;
     return NULL;
   }
+    // if (order != 1){
+    //     std::cout << "[INFO] Rejecting PowerLaw order "
+    //               << order << std::endl;
+    //     return NULL;
+    // }
+
+    // Restrict PowerLaw to first order only for M55 and M60
+    // if ((fCat.find("M20") != std::string::npos ||
+    //      fCat.find("M25") != std::string::npos ||
+    if ((fCat.find("M50") != std::string::npos ||
+         fCat.find("M55") != std::string::npos ||
+         fCat.find("M60") != std::string::npos) &&
+        order != 1)
+    {
+        std::cout << "[INFO] Rejecting PowerLaw order "
+                  << order
+                  << " for category " << fCat
+                  << std::endl;
+        return NULL;
+    }
   else {
     int nfracs=(order-1)/2;
     int npows=order-nfracs;
@@ -332,12 +352,24 @@ RooAbsPdf* PdfModelBuilder::getPdfFromFile(string &prefix){
   return pdf;
 }
 
-RooAbsPdf* PdfModelBuilder::getExponentialSingle(string prefix, int order){
+RooAbsPdf* PdfModelBuilder::getExponentialSingle(string prefix, int order, string fCat){
   
   if (order%2==0){
     cerr << "ERROR -- addExponential -- only odd number of params allowed" << endl;
     return NULL;
   }
+
+    if ((fCat.find("M55") != std::string::npos ||
+         fCat.find("M60") != std::string::npos) &&
+        order != 1)
+    {
+        std::cout << "[INFO] Rejecting Exponential order "
+                  << order
+                  << " for category " << fCat
+                  << std::endl;
+        return NULL;
+    }
+
   else {
     int nfracs=(order-1)/2;
     int nexps=order-nfracs;
@@ -368,7 +400,7 @@ RooAbsPdf* PdfModelBuilder::getExponentialSingle(string prefix, int order){
 }
 
 
-void PdfModelBuilder::addBkgPdf(string type, int nParams, string name, bool cache){
+void PdfModelBuilder::addBkgPdf(string type, int nParams, string name, bool cache, string fCat){
  
   if (!obs_var_set){
     cerr << "ERROR -- obs Var has not been set!" << endl;
@@ -385,8 +417,8 @@ void PdfModelBuilder::addBkgPdf(string type, int nParams, string name, bool cach
   RooAbsPdf *pdf=0;// avoid uninitialised variable error in cmssw  
 
   if (type=="Bernstein") pdf = getBernstein(name,nParams);
-  if (type=="Exponential") pdf = getExponentialSingle(name,nParams);
-  if (type=="PowerLaw") pdf = getPowerLawSingle(name,nParams);
+  if (type=="Exponential") pdf = getExponentialSingle(name,nParams,fCat);
+  if (type=="PowerLaw") pdf = getPowerLawSingle(name,nParams,fCat);
   if (type=="Laurent") pdf = getLaurentSeries(name,nParams);
   if (type=="KeysPdf") pdf = getKeysPdf(name);
   if (type=="File") pdf = getPdfFromFile(name);

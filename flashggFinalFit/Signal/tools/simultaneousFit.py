@@ -46,7 +46,8 @@ pLUT['Gaussian'] = od()
 pLUT['Gaussian']['dm_p0'] = [0.1,-5.,5.]
 pLUT['Gaussian']['dm_p1'] = [0.0,-0.01,0.01]
 pLUT['Gaussian']['dm_p2'] = [0.0,-0.01,0.01]
-pLUT['Gaussian']['sigma_p0'] = ['func',0.5,10.0]
+# pLUT['Gaussian']['sigma_p0'] = ['func',0.5,10.0]
+pLUT['Gaussian']['sigma_p0'] = ['func',0.15,10.0]
 pLUT['Gaussian']['sigma_p1'] = [0.0,-0.01,0.01]
 pLUT['Gaussian']['sigma_p2'] = [0.0,-0.01,0.01]
 pLUT['FracGaussian'] = od()
@@ -97,6 +98,21 @@ def calcChi2(x,pdf,d,errorType="Poisson",_verbose=False,fitRange=[50,70], storeE
     if ndata*ndata == 0: continue
     print("binVolume: ", d.binVolume())
     npdf = pdf.getVal(ROOT.RooArgSet(x))*normFactor*d.binVolume()
+    # xc = x.getVal()
+    # bw = d.binVolume()
+
+    # xmin = xc - bw/2.
+    # xmax = xc + bw/2.
+
+    # x.setRange("binRange", xmin, xmax)
+
+    # integ = pdf.createIntegral(
+    #     ROOT.RooArgSet(x),
+    #     ROOT.RooFit.NormSet(ROOT.RooArgSet(x)),
+    #     ROOT.RooFit.Range("binRange")
+    # )
+
+    # npdf = integ.getVal() * normFactor
     eLo, eHi = ctypes.c_double(), ctypes.c_double()
     #eLo, eHi = ROOT.Double(), ROOT.Double()
     d.weightError(eLo,eHi,ROOT.RooAbsData.SumW2)

@@ -52,6 +52,16 @@ def getHistograms( _ws, _nominalDataName, _sname ):
     else: _hists[htype] = ROOT.TH1F("%s_%s"%(_sname,htype),"%s_%s"%(_sname,htype),opt.nBins,10,70)
   # Extract nominal RooDataSet and syst RooDataHists
   rds_nominal = _ws.data(_nominalDataName)
+
+  name_up = "%s_%sUp01sigma"%(_nominalDataName,_sname)
+  name_down = "%s_%sDown01sigma"%(_nominalDataName,_sname)
+
+  print("Looking for UP   :", repr(name_up))
+  print("Looking for DOWN :", repr(name_down))
+
+  print("UP object   =", _ws.data(name_up))
+  print("DOWN object =", _ws.data(name_down))
+
   rdh_up = _ws.data("%s_%sUp01sigma"%(_nominalDataName,_sname))
   rdh_down = _ws.data("%s_%sDown01sigma"%(_nominalDataName,_sname))
   # Check if not NONE type and fill histograms
@@ -135,6 +145,7 @@ for ir,r in data.iterrows():
       if s == '': continue
       sname = "%s%s"%(inputNuisanceExtMap[stype],s)
       #print("    * Systematic = %s (%s)"%(sname,stype))
+      print("Nominal data name = %s"%r['nominalDataName'])
       hists = getHistograms(inputWS,r['nominalDataName'],sname)
       # If nominal yield = 0:
       if hists['nominal'].Integral() == 0: _meanVar, _sigmaVar, _rateVar = 0, 0, 0

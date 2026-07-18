@@ -3,7 +3,7 @@
 backgroundScriptCfg = {
   
   # Setup
-  'inputWS':'/eos/user/b/bbapi/My_Analysis/2024_efficiency_study/Backgrounds/BKG_MCtoData_format/output_AllData_13p6TeV_powheg_AllData.root', # location of 'allData.root' file
+  'inputWS':'/eos/user/b/bbapi/My_Analysis/2024_efficiency_study/Backgrounds/BKG_MCtoData_format/10GeV/output_AllData_13p6TeV_powheg_AllData_DY_norm.root', # location of 'allData.root' file
   'cats':'auto', # auto: automatically inferred from input ws
   'catOffset':0, # add offset to category numbers (useful for categories from different allData.root files)  
   'ext':'test', # extension to add to output directory
